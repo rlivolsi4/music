@@ -1,0 +1,16 @@
+// Apply before the first paint. Appearance is a device preference, never library data.
+(()=>{
+ const choices=['archival','cabin','amethyst','porcelain','after-hours','olive-bramble','glacier'];let current='archival';try{const saved=localStorage.getItem('musicbook.appearance');if(choices.includes(saved))current=saved;}catch{}
+ let surprises=false;try{surprises=localStorage.getItem('musicbook.surprises.opt-in')==='on';}catch{}
+ window.musicSurprisesEnabled=()=>surprises;
+ document.documentElement.dataset.theme=current;try{document.documentElement.dataset.sidebar=localStorage.getItem('musicbook.sidebar')==='collapsed'?'collapsed':'expanded';}catch{}
+ document.addEventListener('DOMContentLoaded',()=>{
+  const dialog=document.querySelector('#appearance-dialog'),buttons=[...dialog.querySelectorAll('[role=radio]')];
+  const surprisesToggle=document.querySelector('#album-surprises');surprisesToggle.checked=surprises;surprisesToggle.onchange=()=>{surprises=surprisesToggle.checked;if(!surprises)window.musicEasterEggs?.dismiss();try{localStorage.setItem('musicbook.surprises.opt-in',surprises?'on':'off');document.querySelector('#appearance-status').textContent='Saved on this Mac';}catch{document.querySelector('#appearance-status').textContent='Applied for this session';}};
+  const quick=[];const skins=document.querySelector('#settings-skins');for(const [value,label] of [['archival','Archival'],['olive-bramble','Olive'],['porcelain','Porcelain'],['after-hours','After Hours']]){const b=document.createElement('button');b.type='button';b.dataset.skin=value;b.innerHTML='<span class=skin-swatch aria-hidden=true></span><span>'+label+'</span>';b.onclick=()=>apply(value);skins.append(b);quick.push(b);}
+  function reflect(){for(const b of quick)b.setAttribute('aria-pressed',String(b.dataset.skin===current));for(const b of buttons){const selected=b.dataset.appearance===current;b.setAttribute('aria-checked',String(selected));b.tabIndex=selected?0:-1;}}
+  function apply(value){if(!choices.includes(value))return;const changed=current!==value;current=value;document.documentElement.dataset.theme=value;reflect();try{localStorage.setItem('musicbook.appearance',value);document.querySelector('#appearance-status').textContent='Saved on this Mac';}catch{document.querySelector('#appearance-status').textContent='Applied for this session';}if(changed)document.dispatchEvent(new CustomEvent('musicbook-theme-change',{detail:{theme:value}}));}
+  for(const [i,b]of buttons.entries()){b.onclick=()=>apply(b.dataset.appearance);b.addEventListener('keydown',e=>{let next;if(['ArrowRight','ArrowDown'].includes(e.key))next=(i+1)%buttons.length;else if(['ArrowLeft','ArrowUp'].includes(e.key))next=(i-1+buttons.length)%buttons.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=buttons.length-1;if(next!==undefined){e.preventDefault();buttons[next].focus();apply(buttons[next].dataset.appearance);}});}
+  document.querySelector('#appearance-open').onclick=()=>{reflect();dialog.showModal();buttons.find(b=>b.dataset.appearance===current).focus();};document.querySelector('#appearance-close').onclick=()=>dialog.close();document.querySelector('#appearance-done').onclick=()=>dialog.close();reflect();
+ });
+})();

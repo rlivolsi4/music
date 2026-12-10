@@ -1,0 +1,22 @@
+{
+  "name": "musicbook",
+  "version": "1.0.1",
+  "description": "A structured way to understand and compare your music taste",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "build:mac": "node scripts/build-mac.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "electron": "^45.3.3"
+  },
+  "productName": "MusicBook",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rlivolsi4/music.git"
+  }
+}
