@@ -1,4 +1,4 @@
-/* MusicBook Signal: paper, ink, sleeve artwork, and restrained hi-fi detail. */
+/* Sonically Signal: paper, ink, sleeve artwork, and restrained hi-fi detail. */
 :root{--rail-width:240px;--signal-serif:Georgia,'Times New Roman',serif;--signal-mono:'SFMono-Regular',Menlo,Consolas,monospace}
 :root[data-sidebar=collapsed]{--rail-width:80px}
 :root[data-theme=archival]{color-scheme:light;--theme-bg:#f5f2ec;--theme-sidebar:#faf8f3;--theme-panel:#fffefa;--theme-raised:#ece8df;--theme-text:#191815;--theme-muted:#66625a;--theme-dim:#777167;--theme-accent:#ab4226;--theme-accent-ink:#ffffff;--theme-rule:#24201920;--theme-input:#ece8df65;--theme-selected:#ab422611;--theme-primary:#ab4226;--theme-glow:#ab422608;--theme-bar:#ab4226;--theme-bar-end:#7b321e;--theme-error:#a33023;--theme-contrast:#fffefa}
@@ -287,3 +287,13 @@ html[data-theme] body #listening-view.album-room-atmosphere{background:var(--the
 .track-row{position:relative}.track-action-menu{position:absolute;right:40px;top:calc(100% - 6px);z-index:20;min-width:190px;padding:6px;background:var(--theme-panel);border:1px solid var(--theme-rule);border-radius:12px;box-shadow:0 8px 25px #0002}
 .track-action-menu button{display:block;width:100%;padding:10px;text-align:left;border:0;background:transparent;color:var(--theme-text);font-size:12px}
 .track-action-menu button:hover{background:var(--theme-selected)}
+
+body>aside .brand .signal-logo{display:block;padding:0;background:transparent;border-radius:8px;overflow:hidden;width:32px;height:32px}body>aside .signal-logo img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.28)}
+
+/* Brand wordmark: compact editorial type, optically aligned to the symbol. */
+html[data-theme] body>aside .brand .brand-wordmark{font-family:'Baskerville','Palatino',Georgia,serif!important;font-size:27px!important;font-weight:600!important;font-style:normal;line-height:32px!important;letter-spacing:-1px!important;text-transform:none!important;color:var(--theme-text)!important;margin:0!important;font-kerning:normal;-webkit-font-smoothing:antialiased}
+html[data-theme]:not([data-sidebar=collapsed]) body>aside .brand{min-height:34px;padding-left:43px}
+
+/* App titles use a consistent upright style; review formatting is independent. */
+html[data-theme] body>aside .brand .brand-wordmark,html[data-theme] body>aside .brand .brand-wordmark *{font-style:normal!important;font-synthesis:none}
+html[data-theme] main>header h1,html[data-theme] main>header h1 em,html[data-theme] #listening-title,html[data-theme] #review-track-title{font-style:normal!important}

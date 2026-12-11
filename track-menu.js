@@ -9,7 +9,7 @@
  };
  let fallback=null,cleanup=null;
  window.musicTrackMenu=async(track,index,anchor,toggle)=>{const albumId=editing,title=track.title,artist=track.artist||form.elements.artist.value,album=form.elements.album.value;
-  const entries=[['play','Play on Spotify'],['details','Score & notes'],['alltime',songForTrack(track)?.tier==='alltime'?'Edit all-time great…':'Add to all-time greats'],['honorable','Honorable mention…'],['lyrics','Lyrics']];
+  const entries=[['play',window.musicServices.label()],['details','Score & notes'],['alltime',songForTrack(track)?.tier==='alltime'?'Edit all-time great…':'Add to all-time greats'],['honorable','Honorable mention…'],['lyrics','Lyrics']];
   async function run(action){if(editing!==albumId||!anchor.isConnected)return;try{if(action==='play')await window.musicSpotify.play({type:'track',title,artist,album,albumId});if(action==='details')toggle();if(action==='lyrics')window.musicLyrics.open({title,artist,album});if(['alltime','honorable'].includes(action))await window.musicTrackCollection(track,action);if(action==='favorite')anchor.closest('.track-row').querySelector('.track-mark').click();}catch(e){toast(window.musicFeedback.message(e));}}
   if(window.music.contextMenu){const action=await window.music.contextMenu(songForTrack(track)?.tier==='alltime'?'trackGreat':'track',title+' — '+artist);if(action)await run(action);return;}
   cleanup?.();const menu=document.createElement('div');menu.className='track-action-menu';menu.setAttribute('role','menu');anchor.closest('.track-row').append(menu);fallback=menu;

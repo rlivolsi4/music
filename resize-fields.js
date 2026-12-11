@@ -1,4 +1,4 @@
-// One vertical resize affordance for editable fields and the album notes card.
+// Conistent vertical resize affordance for editable fields and the album notes card.
 (()=>{
  const attached=new WeakSet();
  function attach(field){if(attached.has(field))return;attached.add(field);

@@ -1,11 +1,12 @@
 {
-  "name": "musicbook",
-  "version": "1.0.1",
+  "name": "sonically",
+  "version": "1.2.0",
   "description": "A structured way to understand and compare your music taste",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "build:mac": "node scripts/build-mac.cjs"
+    "build:mac": "node scripts/build-mac.cjs",
+    "build:public": "node scripts/build-mac.cjs"
   },
   "keywords": [],
   "author": "",
@@ -14,7 +15,7 @@
   "devDependencies": {
     "electron": "^45.3.3"
   },
-  "productName": "MusicBook",
+  "productName": "Sonically",
   "repository": {
     "type": "git",
     "url": "https://github.com/rlivolsi4/music.git"

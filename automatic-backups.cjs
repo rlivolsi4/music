@@ -16,7 +16,7 @@ module.exports=function({db,directory,DatabaseSync,now=Date.now,setTimer=setTime
    // Prune only completed snapshots created by this feature, after a good copy exists.
    for(const name of files().slice(keep))try{fs.unlinkSync(path.join(directory,name));}catch{}
    return target;
-  }catch(e){error=e.message;if(temporary)try{fs.unlinkSync(temporary);}catch{}dirty=true;schedule(60000);console.warn('MusicBook automatic backup:',e.message);return null;}
+  }catch(e){error=e.message;if(temporary)try{fs.unlinkSync(temporary);}catch{}dirty=true;schedule(60000);console.warn('Sonically automatic backup:',e.message);return null;}
  }
  return {
   initialize(){try{refreshLatest();if(lastBackup===null||localDay(lastBackup)!==localDay(now()))return write();}catch(e){error=e.message;dirty=true;schedule(60000);}return null;},
