@@ -51,3 +51,23 @@ body>main#settings-page{padding-top:38px;padding-bottom:100px}
 @media(max-width:760px){#settings-page .settings-category-grid{grid-template-columns:1fr}#settings-page .settings-updates{display:flex;align-items:stretch}#settings-page .settings-updates h3{margin-bottom:9px}.settings-content{gap:28px}#settings-page .settings-card,#settings-page .settings-history-import{padding:18px}.settings-sections a{font-size:11px}}
 
 #settings-page .settings-edition{display:inline-block;margin:10px 0 0;padding:5px 9px;border:1px solid var(--theme-rule);border-radius:6px;font:10px/1.5 var(--signal-mono);color:var(--theme-accent);background:var(--theme-panel)}
+
+/* One wide settings surface, without a second navigation hierarchy. */
+body>main#settings-page{padding-inline:clamp(28px,4vw,64px);padding-bottom:90px}
+#settings-page>header,#settings-page .settings-grid{width:100%;max-width:1480px;margin-inline:auto}
+#settings-page>header{margin-bottom:32px}
+#settings-page .settings-grid{display:block}
+#settings-page .settings-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:stretch}
+#settings-page .settings-group,#settings-page .settings-category-grid{display:contents}
+#settings-page .settings-group-heading{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#settings-page .settings-kicker{display:none}
+#settings-page .settings-card{padding:28px;min-height:0;border-radius:20px!important;background:var(--theme-panel);border:1px solid var(--theme-rule)}
+#settings-page .settings-card h3{font:500 25px/1.25 var(--signal-serif);letter-spacing:-.4px;margin-bottom:10px}
+#settings-page .settings-card p{max-width:62ch}
+#settings-page .settings-music,#settings-page #personal-spotify-settings{grid-column:auto}
+#settings-page .settings-history-import{grid-column:1/-1;padding:28px;border-style:solid;border-radius:20px}
+#settings-page .settings-updates{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto auto}
+#settings-page .settings-updates h3{margin:0}
+@media(min-width:1700px){#settings-page .settings-content{grid-template-columns:repeat(3,minmax(0,1fr))}#settings-page .settings-history-import{grid-column:span 2}}
+@media(max-width:1000px){#settings-page .settings-content{gap:18px}#settings-page .settings-card{padding:22px}}
+@media(max-width:760px){#settings-page .settings-content{grid-template-columns:1fr}#settings-page .settings-updates{display:flex;align-items:stretch}#settings-page .settings-history-import{grid-column:auto}}

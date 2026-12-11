@@ -296,4 +296,7 @@ html[data-theme]:not([data-sidebar=collapsed]) body>aside .brand{min-height:34px
 
 /* App titles use a consistent upright style; review formatting is independent. */
 html[data-theme] body>aside .brand .brand-wordmark,html[data-theme] body>aside .brand .brand-wordmark *{font-style:normal!important;font-synthesis:none}
-html[data-theme] main>header h1,html[data-theme] main>header h1 em,html[data-theme] #listening-title,html[data-theme] #review-track-title{font-style:normal!important}
+html[data-theme] main>header h1,html[data-theme] #listening-title,html[data-theme] #review-track-title{font-style:normal!important}
+
+/* Editorial emphasis belongs to page headings, not the brand wordmark. */
+html[data-theme] main>header h1 em{font-family:var(--signal-serif);font-style:italic!important;font-weight:400;letter-spacing:inherit}
