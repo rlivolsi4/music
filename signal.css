@@ -47,7 +47,7 @@ html[data-theme] body{background-image:radial-gradient(circle,color-mix(in srgb,
 body #spotify-player{left:calc(50% + var(--rail-width)/2)!important;inset:auto auto 18px calc(50% + var(--rail-width)/2)!important;width:min(920px,calc(100vw - var(--rail-width) - 48px))!important}
 body.has-player-window dialog.player-host>#spotify-player,body #listening-view.player-host>#spotify-player{left:50%!important;inset:auto auto 18px 50%!important;width:min(920px,calc(100vw - 40px))!important}
 /* A dedicated texture layer cannot be covered by a page background reset. */
-html[data-theme] body{isolation:isolate;min-height:100dvh;background-image:none!important}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,color-mix(in srgb,var(--theme-text) 24%,transparent) 1px,transparent 1.15px);background-size:20px 20px;background-position:10px 10px}html[data-theme] body>main{background:transparent!important}
+html[data-theme] body{isolation:isolate;min-height:100dvh;background-image:none!important}body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle,color-mix(in srgb,var(--theme-text) 12%,transparent) 1px,transparent 1.15px);background-size:20px 20px;background-position:10px 10px}html[data-theme] body>main{background:transparent!important}
 @media(prefers-reduced-motion:no-preference){body #spotify-player{transition:left 420ms cubic-bezier(.22,.75,.22,1),width 420ms cubic-bezier(.22,.75,.22,1)}}
 /* Full-window workspaces extend behind the transport; the app never leaks through. */
 body #listening-view[open],body.has-spotify-player #listening-view[open]{inset:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;background:var(--theme-bg)}
@@ -296,4 +296,73 @@ html[data-theme]:not([data-sidebar=collapsed]) body>aside .brand{min-height:34px
 
 /* App titles use a consistent upright style; review formatting is independent. */
 html[data-theme] body>aside .brand .brand-wordmark,html[data-theme] body>aside .brand .brand-wordmark *{font-style:normal!important;font-synthesis:none}
-html[data-theme] main>header h1,html[data-theme] main>header h1 em,html[data-theme] #listening-title,html[data-theme] #review-track-title{font-style:normal!important}
+html[data-theme] main>header h1,html[data-theme] #listening-title,html[data-theme] #review-track-title{font-style:normal!important}
+
+/* Editorial emphasis belongs to page headings, not the brand wordmark. */
+html[data-theme] main>header h1 em{font-family:var(--signal-serif);font-style:italic!important;font-weight:400;letter-spacing:inherit}
+
+/* Quiet paper texture: original 20px spacing, softer behind profile records. */
+body[data-page=profile]::before{mask-image:linear-gradient(to bottom,#000 0%,#000 22%,#0006 42%,#0006 78%,#000 100%)}
+/* Album cards share one clean silhouette in grid and shelf views. */
+html[data-theme] body #library .card{border:0!important;border-radius:12px;background:transparent!important;box-shadow:none!important;justify-content:flex-start;align-self:start;overflow:visible}
+html[data-theme] body #library .card .art{box-sizing:border-box;border:0!important;border-radius:12px;overflow:hidden;box-shadow:0 3px 10px #00000018}
+html[data-theme] body #library .card .art img{border-radius:inherit}
+html[data-theme] body #library .card:focus-visible{outline:2px solid var(--theme-accent);outline-offset:5px}
+html[data-theme] body #library .card h3{line-height:1.35;min-height:2.7em;max-height:2.7em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:10px 0 4px}
+html[data-theme] body #library .card p{margin-top:0;margin-bottom:6px}
+/* Cabinet titles use Sonically's editorial serif; metadata keeps its UI font. */
+html[data-theme] body #library .card h3{font-family:var(--signal-serif);font-size:17px;font-weight:400;font-style:normal;letter-spacing:-.2px;line-height:1.25;min-height:2.5em;max-height:2.5em;white-space:normal}
+/* Quiet, tactile interaction: depth and edges, never brighter artwork. */
+html[data-theme] button:hover{filter:none!important}
+html[data-theme] button{transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease}
+@media(hover:hover) and (pointer:fine){
+ html[data-theme] body #library .card:hover{transform:none}
+ html[data-theme] :is(#library .card,.profile-record,.home-record) .art{transition:translate 240ms cubic-bezier(.22,.75,.22,1),box-shadow 240ms ease}
+ html[data-theme] :is(#library .card,.profile-record,.home-record):hover .art{translate:0 -4px;box-shadow:0 12px 22px -8px #0005,0 0 0 1px color-mix(in srgb,var(--theme-accent) 28%,transparent)}
+ html[data-theme] :is(#library .card,.profile-record,.home-record):active .art{translate:0 -1px;box-shadow:0 3px 9px #0003}
+ html[data-theme] :is(main>header button,.profile-actions button,.sheet-footer button,.toolbar button):not(:disabled):hover{border-color:color-mix(in srgb,var(--theme-accent) 55%,var(--theme-rule));box-shadow:0 3px 10px #0002,inset 0 0 0 1px color-mix(in srgb,var(--theme-accent) 22%,transparent)}
+ html[data-theme] aside .nav:not(:disabled):hover{background:var(--theme-selected);color:var(--theme-accent)}
+ html[data-theme] :is(.appearance-option,[data-skin]):not(:disabled):hover{border-color:var(--theme-accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--theme-accent) 20%,transparent)}
+}
+html[data-theme] button:disabled:hover{box-shadow:none;cursor:default}
+@media(prefers-reduced-motion:reduce){html[data-theme] button,html[data-theme] :is(#library .card,.profile-record,.home-record) .art{transition:none!important}html[data-theme] :is(#library .card,.profile-record,.home-record):is(:hover,:active) .art{translate:none}}
+
+/* Shared motion across Home, cabinet, profile, rows, and settings. */
+@media(hover:hover) and (pointer:fine){
+ html[data-theme] .home-record:hover,html[data-theme] .home-sleeve:hover{transform:none}
+ html[data-theme] .home-sleeve{transition:translate 240ms cubic-bezier(.22,.75,.22,1),box-shadow 240ms ease}
+ html[data-theme] .home-sleeve:hover{translate:0 -4px;box-shadow:0 12px 22px -8px #0005,0 0 0 1px color-mix(in srgb,var(--theme-accent) 28%,transparent)}
+ html[data-theme] .home-sleeve:active{translate:0 -1px;box-shadow:0 3px 9px #0003}
+ html[data-theme] :is(#settings-page button,.home-section-heading button,.home-now-copy button,.profile-heading button,.profile-editor .profile-actions button):not(:disabled):hover{border-color:color-mix(in srgb,var(--theme-accent) 55%,var(--theme-rule));box-shadow:0 3px 10px #0002,inset 0 0 0 1px color-mix(in srgb,var(--theme-accent) 22%,transparent)}
+ html[data-theme] :is(button.song-row,button.history-rank-row,.home-queue-record):not(:disabled):hover{background:var(--theme-selected);box-shadow:inset 2px 0 0 var(--theme-accent)}
+}
+@media(prefers-reduced-motion:reduce){html[data-theme] .home-sleeve{transition:none!important;translate:none!important;transform:none!important}html[data-theme] .home-record:hover{transform:none!important}}
+/* Home sleeves float freely; captions sit directly on the page. */
+html[data-theme] body .home-record{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0;padding:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left}
+html[data-theme] body .home-record>.art{border:0;border-radius:12px;margin-bottom:13px;overflow:hidden;flex:none}
+html[data-theme] body .home-record>strong{display:block;line-height:1.4;margin:0 0 4px}
+html[data-theme] body .home-record>small{display:block;line-height:1.5;margin:0;color:var(--theme-muted)}
+/* A steady recommendation panel, regardless of title or review length. */
+#home-draw{box-sizing:border-box;min-height:348px;align-items:center}
+#home-draw .home-draw-art{width:160px;min-width:160px;max-width:160px;flex:0 0 160px}
+#home-draw .home-draw-art .art{width:160px;height:160px;aspect-ratio:1;margin:0}
+#home-draw .home-draw-copy{flex:1;display:grid;grid-template-rows:14px 64px 20px 22px 58px 38px;gap:8px;align-content:center;min-width:0}
+#home-draw .home-draw-copy h3{margin:0;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#home-draw .home-artist,#home-draw .home-draw-rating{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home-draw .home-draw-review{margin:0;line-height:1.7;-webkit-line-clamp:2;max-height:58px}
+#home-draw .home-draw-actions{margin:0;align-self:end}
+@media(max-width:650px){#home-draw{padding:18px;gap:18px;flex-direction:column;align-items:stretch}#home-draw .home-draw-art{align-self:center}#home-draw .home-draw-copy{grid-template-rows:14px 64px 20px 22px 58px auto}#home-draw .home-draw-actions{min-height:38px}}
+/* Compact cabinet pick: a stable card rather than a full-width empty panel. */
+#home-draw{width:100%;max-width:900px;min-height:0;height:266px;padding:22px;gap:24px;align-items:center}
+#home-draw .home-draw-copy{grid-template-rows:14px 48px 18px 20px 48px 36px;gap:5px}
+#home-draw .home-draw-copy h3{font-size:23px;line-height:1.05}
+#home-draw .home-draw-copy blockquote.home-draw-review{font-size:14px;line-height:1.7;max-width:none;max-height:48px;-webkit-line-clamp:2}
+#home-draw .home-draw-actions{gap:8px;flex-wrap:nowrap}
+#home-draw .home-draw-actions button{padding:8px 12px;white-space:nowrap}
+@media(max-width:650px){#home-draw{height:auto;max-width:none;padding:18px;flex-direction:row;gap:16px}#home-draw .home-draw-art{width:100px;min-width:100px;max-width:100px;flex-basis:100px}#home-draw .home-draw-art .art{width:100px;height:100px}#home-draw .home-draw-copy{grid-template-rows:14px 48px 18px 20px 48px auto}#home-draw .home-draw-actions{flex-wrap:wrap}}
+.home-discovery-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}.home-discovery-pair #home-draw{max-width:none}.home-discovery-pair>.home-record-section{margin-top:30px;min-width:0}.anniversary-card{height:266px;box-sizing:border-box;display:flex;flex-direction:column;padding:18px 22px;border:1px solid var(--theme-rule);border-radius:18px;background:var(--theme-panel)}.anniversary-list{flex:1;min-height:0;overflow:auto}.anniversary-record{display:flex;align-items:center;gap:16px;width:100%;min-height:60px;text-align:left;background:transparent!important;border:0;border-bottom:1px solid var(--theme-rule);border-radius:0;padding:10px 0;color:var(--theme-text)}.anniversary-year{font:18px var(--signal-serif);color:var(--theme-accent)}.anniversary-copy{flex:1;min-width:0}.anniversary-copy strong,.anniversary-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.anniversary-copy strong{font:17px var(--signal-serif)}.anniversary-copy small{color:var(--theme-muted);font-size:11px;margin-top:4px}.anniversary-age{font:10px var(--signal-mono);color:var(--theme-muted);white-space:nowrap}.anniversary-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px}.anniversary-footer small,.anniversary-section .home-section-heading>span{font-size:10px;color:var(--theme-muted)}.anniversary-footer button{padding:6px 9px;font-size:10px}.anniversary-message{color:var(--theme-muted);font-size:13px;line-height:1.7;flex:1}.anniversary-record:hover{box-shadow:inset 2px 0 0 var(--theme-accent);background:var(--theme-selected)!important}@media(max-width:1200px){.home-discovery-pair{grid-template-columns:1fr}.anniversary-card{height:266px}}@media(min-width:1201px){.home-discovery-pair #home-draw .home-draw-art{width:120px;min-width:120px;max-width:120px;flex-basis:120px}.home-discovery-pair #home-draw .home-draw-art .art{width:120px;height:120px}}
+/* Open editorial identity: a quiet underline only while editing. */
+html[data-theme] body #editor .album-dossier-copy .identity-fields{display:grid;gap:4px}
+html[data-theme] body #editor .album-dossier-copy .identity-fields input{background:transparent!important;border:0;border-bottom:1px solid transparent;border-radius:0;padding:3px 0!important;box-shadow:none;transition:border-color 180ms ease}
+html[data-theme] body #editor .album-dossier-copy .identity-fields input:focus{background:transparent!important;border-color:var(--theme-accent);box-shadow:none;outline:none}
+@media(prefers-reduced-motion:reduce){html[data-theme] body #editor .album-dossier-copy .identity-fields input{transition:none}}

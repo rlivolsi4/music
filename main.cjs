@@ -82,6 +82,8 @@ app.whenReady().then(()=>{
  ipcMain.handle('song-save',(_,x)=>{const result=saveSong(x);automaticBackups.changed();return result;});
  ipcMain.handle('song-remove',async(_,id)=>{const answer=await dialog.showMessageBox({message:'Remove this song from your collection?',buttons:['Cancel','Remove song'],defaultId:0,cancelId:0});if(answer.response===1){db.prepare('DELETE FROM songs WHERE id=?').run(Number(id));automaticBackups.changed();return true;}return false;});
  const provider=require('./catalog.cjs');
+ const anniversary=require('./on-this-day.cjs').create(app.getPath('userData'));ipcMain.handle('on-this-day',(_,day)=>anniversary(day));
+ ipcMain.handle('anniversary-source',(_,url)=>{if(typeof url!=='string'||!/^https:\/\/(?:www\.wikidata\.org\/wiki\/Q\d+|www\.wwcfradio\.org\/today-in-rock-roll-history-december-12th\/|abbasite\.com\/discography\/)$/.test(url))throw Error('Invalid source.');return require('electron').shell.openExternal(url);});
  ipcMain.handle('catalog-search',(_,q)=>provider.search(q));
  ipcMain.handle('catalog-details',(_,id)=>provider.details(id));
  ipcMain.handle('spotify-open',async(_,query)=>{if(typeof query!=='string'||!query.trim()||query.length>1000)throw Error('Enter an album and artist.');const link=/^https:\/\/open\.spotify\.com\/album\/[A-Za-z0-9]+$/.test(query.trim())?query.trim():'https://open.spotify.com/search/'+encodeURIComponent(query.trim());await require('electron').shell.openExternal(link);return true;});
