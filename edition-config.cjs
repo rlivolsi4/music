@@ -1,1 +1,1 @@
-module.exports={"edition":"public","personal":false,"branding":"regular","name":"Sonically","bundleId":"com.sonically.desktop","dataDirectory":"sonically"};
+module.exports={"edition":"unified","personal":true,"spotifyApi":false,"branding":"regular","name":"Sonically","storageName":"Sonically","bundleId":"com.sonically.desktop","dataDirectory":"sonically"};

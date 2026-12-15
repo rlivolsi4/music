@@ -32,7 +32,7 @@
 #listening-lyrics-host .lyrics-version-bar{margin:0 0 20px;align-items:center;font-size:10px;line-height:1.6;color:var(--theme-muted)}
 #listening-lyrics-host #lyrics-change-version{font-size:10px;padding:5px 0 5px 9px;color:var(--theme-muted)}
 #listening-lyrics-host .lyrics-instruction{font-size:10px;line-height:1.7;color:var(--theme-dim);margin:0 0 16px}
-#listening-lyrics-host .lyrics-line{font:600 clamp(22px,2.2vw,29px)/1.5 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:-.7px;padding:8px 10px;margin:0 0 2px -10px;width:calc(100% + 10px);border:0;border-radius:12px;background:transparent;color:var(--theme-text);opacity:.78;box-shadow:none;text-wrap:pretty}
+#listening-lyrics-host .lyrics-line{font:500 clamp(22px,2.6vw,34px)/1.55 var(--signal-serif,Georgia);letter-spacing:-.4px;padding:8px 10px;margin:0 0 2px -10px;width:calc(100% + 10px);border:0;border-radius:12px;background:transparent;color:var(--theme-text);opacity:.78;box-shadow:none;text-wrap:pretty}
 #listening-lyrics-host .lyrics-line:hover,#listening-lyrics-host .lyrics-line:focus-visible,#listening-lyrics-host .lyrics-line.selected{opacity:1;background:var(--theme-selected);color:var(--theme-accent)}
 #listening-lyrics-host .lyrics-credit{display:block;font-size:9px;color:var(--theme-dim);margin-top:24px;line-height:1.7}
 #listening-lyrics-host .lyrics-notebook{padding:0;border:0;margin:0}

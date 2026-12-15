@@ -1,0 +1,4 @@
+https://github.com/ungive/mediaremote-adapter
+Revision: 9e9dcbe4f05e322a35e818c256b3e960c3a74f28
+
+Local change: get --bundle-id accepts a comma-separated allowlist, to read music apps in one request.

@@ -1,0 +1,26 @@
+.lyric-sync-controls{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;margin-inline-start:auto;font:10px/1.5 var(--signal-mono,monospace);color:var(--theme-muted)}
+.lyric-sync-controls[hidden]{display:none}
+#lyric-sync-follow{font:inherit;padding:5px 10px;border:1px solid var(--theme-rule);border-radius:20px;background:var(--theme-input);color:var(--theme-muted);white-space:nowrap}
+#lyric-sync-follow[aria-pressed=true]{color:var(--theme-accent);border-color:color-mix(in srgb,var(--theme-accent) 30%,transparent)}
+.lyrics-version-bar{flex-wrap:wrap;gap:10px}
+html #lyrics-lines.lyrics-synced .lyrics-line{opacity:.48;transition:opacity 240ms ease,color 240ms ease,background-color 200ms ease}
+html #lyrics-lines.lyrics-synced .lyrics-line.lyric-current{opacity:1;color:var(--theme-accent);background:transparent}
+html #lyrics-lines.lyrics-synced .lyrics-line:hover,html #lyrics-lines.lyrics-synced .lyrics-line:focus-visible,html #lyrics-lines.lyrics-synced .lyrics-line.selected{opacity:1;background:var(--theme-selected);color:var(--theme-accent)}
+@media(prefers-reduced-motion:reduce){html #lyrics-lines.lyrics-synced .lyrics-line{transition:none}}
+html #listening-lyrics-host .lyrics-version-bar:has(.lyric-sync-controls:not([hidden])){position:sticky;top:0;z-index:3;padding:9px 0;background:var(--theme-bg,var(--theme-panel));border-bottom:1px solid var(--theme-rule)}
+html #lyrics-dialog .lyrics-version-bar:has(.lyric-sync-controls:not([hidden])){position:sticky;top:85px;z-index:3;padding:9px 0;background:var(--theme-panel);border-bottom:1px solid var(--theme-rule)}
+/* A compact switch, rather than another nested pill. */
+html #lyric-sync-follow{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:6px;padding:5px 0;background:transparent;color:var(--theme-muted);font:11px/1.5 -apple-system,BlinkMacSystemFont,sans-serif}
+html #lyric-sync-follow::before{content:'';display:block;width:27px;height:16px;border-radius:10px;background:var(--theme-rule);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--theme-text) 12%,transparent);transition:background 180ms ease}
+html #lyric-sync-follow::after{content:'';position:absolute;width:12px;height:12px;left:2px;border-radius:50%;background:var(--theme-panel);box-shadow:0 1px 3px #0003;transition:translate 180ms ease}
+html #lyric-sync-follow{position:relative}
+html #lyric-sync-follow[aria-checked=true]::before{background:var(--theme-accent)}
+html #lyric-sync-follow[aria-checked=true]::after{translate:11px 0}
+html .lyric-sync-controls{font:10px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;gap:14px}
+html #listening-view .room-tabs{padding:4px;gap:2px;border:1px solid var(--theme-rule);background:color-mix(in srgb,var(--theme-panel) 40%,transparent);box-shadow:none;border-radius:13px}
+html #listening-view .room-tabs [role=tab]{border:1px solid transparent;background:transparent;box-shadow:none;border-radius:9px;min-width:72px;padding:8px 17px;font-size:12px;font-weight:500;color:var(--theme-muted);transition:background 180ms ease,color 180ms ease}
+html #listening-view .room-tabs [role=tab][aria-selected=true]{border-color:color-mix(in srgb,var(--theme-accent) 16%,transparent);background:color-mix(in srgb,var(--theme-accent) 11%,var(--theme-panel));color:var(--theme-text);box-shadow:0 1px 3px #0000000a}
+.room-empty-context{padding:18px 0;color:var(--theme-muted);font:12px/1.7 -apple-system,BlinkMacSystemFont,sans-serif}
+.room-empty-context p{margin:0 0 12px}.room-empty-context button{border:1px solid var(--theme-rule);background:var(--theme-input);color:var(--theme-text);border-radius:9px;padding:8px 12px;font:inherit}
+.room-current-track{font:18px/1.6 var(--signal-serif,Georgia);margin:16px 0;color:var(--theme-text)}
+@media(prefers-reduced-motion:reduce){html #lyric-sync-follow::before,html #lyric-sync-follow::after,html #listening-view .room-tabs [role=tab]{transition:none}}

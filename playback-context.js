@@ -1,7 +1,11 @@
 // Playback can become idle without the listening session disappearing.
 (function(root){
  const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
- function sameAlbum(album,item){if(!album||!item||norm(album.album)!==norm(item.album))return false;const artists=item.artists?.length?item.artists:String(item.artist||'').split(/,\s*/);return norm(album.artist)===norm(item.artist)||artists.some(a=>norm(a)===norm(album.artist));}
+ const albumName=s=>norm(String(s||'').replace(/\s*[([][^)\]]*(?:deluxe|remaster|anniversary|expanded|edition)[^)\]]*[)\]]/gi,''));
+ const artistName=s=>norm(String(s||'').replace(/^the\s+/i,''));
+ function sameArtist(a,b){if(!a||!b)return false;if(artistName(a)===artistName(b))return true;const primary=s=>artistName(String(s).split(/\s+(?:and|feat\.?|featuring|with)\s+|\s*[&,]\s*/i)[0]);return !!primary(a)&&primary(a)===primary(b);}
+ function sameAlbum(album,item){if(!album||!item||!albumName(album.album)||albumName(album.album)!==albumName(item.album))return false;return sameArtist(album.artist,item.artist)||(item.artists||[]).some(a=>sameArtist(album.artist,a));}
+ function findAlbum(albums,item){if(!item)return null;const matches=albums.filter(a=>sameAlbum(a,item));if(matches.length===1)return matches[0];if(matches.length>1){const exact=matches.filter(a=>norm(a.album)===norm(item.album)&&norm(a.artist)===norm(item.artist));if(exact.length===1)return exact[0];const tracks=matches.filter(a=>trackIndex(a.tracks||[],item)>=0);return tracks.length===1?tracks[0]:null;}if(!item.album){const tracks=albums.filter(a=>sameArtist(a.artist,item.artist)&&trackIndex(a.tracks||[],item)>=0);if(tracks.length===1)return tracks[0];}return null;}
  function trackIndex(tracks,item){if(!item)return -1;const clean=t=>norm(String(t||'').replace(/\s*[([]feat(?:uring)?\.?[^)\]]*[)\]]/gi,''));return tracks.findIndex(t=>norm(t.title)===norm(item.title)||clean(t.title)===clean(item.title));}
  function merge(previous,incoming,now=Date.now()){
   if(!incoming.connected)return {...incoming,item:null,playing:false,receivedAt:now,lastKnown:false};
@@ -10,5 +14,5 @@
   return {...incoming,receivedAt:now};
  }
  function snapshot(state){const t=state?.item;if(!t||typeof t.title!=='string'||typeof t.artist!=='string'||typeof t.album!=='string'||t.title.length+t.artist.length+t.album.length>1800||!Number.isFinite(t.duration)||t.duration<0||t.duration>86400000)return null;return {item:{title:t.title,artist:t.artist,artists:Array.isArray(t.artists)?t.artists.filter(a=>typeof a==='string').slice(0,20):[],album:t.album,uri:typeof t.uri==='string'?t.uri:'',duration:t.duration,cover:/^https:\/\/i\.scdn\.co\//.test(t.cover||'')?t.cover:''},progress:Math.max(0,Math.min(t.duration,Number(state.progress)||0)),playing:false,lastKnown:true};}
- const api={norm,sameAlbum,trackIndex,merge,snapshot};if(typeof module==='object'&&module.exports)module.exports=api;else root.musicPlaybackContext=api;
+ const api={norm,sameAlbum,sameArtist,findAlbum,trackIndex,merge,snapshot};if(typeof module==='object'&&module.exports)module.exports=api;else root.musicPlaybackContext=api;
 })(typeof window==='undefined'?globalThis:window);

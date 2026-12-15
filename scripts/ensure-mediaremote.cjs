@@ -1,0 +1,1 @@
+const fs=require('node:fs'),path=require('node:path');const destination=path.resolve(__dirname,'../native/mediaremote');if(!fs.existsSync(path.join(destination,'MediaRemoteAdapter.framework')))require('./build-mediaremote.cjs')(destination);

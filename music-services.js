@@ -1,7 +1,7 @@
 (()=>{
  const names={spotify:'Spotify',apple:'Apple Music',amazon:'Amazon Music'},$=s=>document.querySelector(s);let service='spotify',personal=false,links={};
  try{const saved=localStorage.getItem('musicbook.music-service');if(Object.hasOwn(names,saved))service=saved;personal=localStorage.getItem('musicbook.spotify-controls')==='on';const savedLinks=JSON.parse(localStorage.getItem('musicbook.service-links')||'{}');if(savedLinks&&typeof savedLinks==='object'&&!Array.isArray(savedLinks))links=savedLinks;}catch{}
- const useControls=()=>!!window.sonicallyEdition?.personal&&service==='spotify'&&personal,name=()=>names[service],label=()=>useControls()?'Play on Spotify':'Open in '+name();
+ const useControls=()=>!!window.sonicallyEdition?.personal&&!window.sonicallyMacPlayback&&service==='spotify'&&personal,name=()=>names[service],label=()=>useControls()?'Play on Spotify':'Open in '+name();
  const key=t=>JSON.stringify([service,t.type,t.type==='album'?t.album:t.title,t.artist,t.type==='track'?t.album:'']);
  function enrich(t){const target={...t};const album=typeof albums!=='undefined'&&albums.find(a=>a.id===t.albumId);if(album){target.album=target.album||album.album;target.artist=target.artist||album.artist;if(target.type==='album'){if(service==='spotify'&&album.spotifyUrl)target.url=album.spotifyUrl;else if(service==='apple'&&/^https:\/\/music\.apple\.com\//.test(album.catalogUrl||''))target.url=album.catalogUrl;}}
   // A Spotify URL passed by an existing caller is never reused for another service.

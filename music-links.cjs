@@ -13,6 +13,16 @@ function link(service,target){
  }
  const title=target.type==='track'?target.title:target.album,artist=target.artist;
  if(typeof title!=='string'||!title.trim()||typeof artist!=='string'||!artist.trim()||title.length+artist.length>1000)throw Error('Enter a title and artist first.');
- const query=title.trim()+' '+artist.trim();return {url:service==='spotify'?'https://open.spotify.com/search/'+encodeURIComponent(query):service==='apple'?'https://music.apple.com/us/search?term='+encodeURIComponent(query):'https://music.amazon.com/search/'+encodeURIComponent(query),search:true};
+ const query=title.trim()+' '+artist.trim()+(service==='spotify'&&target.type==='album'?' Album':'');return {url:service==='spotify'?'https://open.spotify.com/search/'+encodeURIComponent(query):service==='apple'?'https://music.apple.com/us/search?term='+encodeURIComponent(query):'https://music.amazon.com/search/'+encodeURIComponent(query),search:true};
 }
 module.exports={services,link};
+// App routes are derived only from the validated service URL above.
+function applicationUrl(service,result){const url=new URL(result.url);
+ if(service==='spotify'){if(result.search)return 'spotify:search:'+url.pathname.slice('/search/'.length);const match=url.pathname.match(/\/(album|track)\/([A-Za-z0-9]{22})\/?$/);return match?'spotify:'+match[1]+':'+match[2]:null;}
+ if(service==='apple')return result.url.replace(/^https:/,'musics:');
+ return null;
+}
+async function open(service,target,{app,shell}){const result=link(service,target),native=applicationUrl(service,result);if(native){try{if(app.getApplicationNameForProtocol(native)){await shell.openExternal(native);return {search:result.search,application:true};}}catch{}}
+ await shell.openExternal(result.url);return {search:result.search,application:false};
+}
+module.exports.applicationUrl=applicationUrl;module.exports.open=open;

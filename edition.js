@@ -1,1 +1,1 @@
-window.sonicallyEdition=Object.freeze({"edition":"public","personal":false,"branding":"regular","name":"Sonically","bundleId":"com.sonically.desktop","dataDirectory":"sonically"});
+window.sonicallyEdition=Object.freeze({"edition":"unified","personal":true,"spotifyApi":false,"branding":"regular","name":"Sonically","storageName":"Sonically","bundleId":"com.sonically.desktop","dataDirectory":"sonically"});

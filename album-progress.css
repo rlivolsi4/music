@@ -1,0 +1,8 @@
+.album-progress{max-width:400px;margin:18px 0 24px}
+.album-progress[hidden]{display:none}
+.album-progress-segments{display:flex;align-items:center;gap:4px;height:8px}
+.album-progress-segment{display:block;flex:1;min-width:0;height:3px;border-radius:2px;background:var(--theme-rule);transition:background-color 180ms ease,height 180ms ease}
+.album-progress-segment.passed{background:color-mix(in srgb,var(--theme-accent) 45%,var(--theme-rule))}
+.album-progress-segment.current{height:6px;background:var(--theme-accent)}
+.album-progress-label{display:block;margin-top:7px;font:10px/1.5 var(--signal-mono,monospace);color:var(--theme-muted);letter-spacing:.3px}
+@media(prefers-reduced-motion:reduce){.album-progress-segment{transition:none}}

@@ -1,7 +1,11 @@
 node_modules/
+native/
 dist/
 work/
 outputs/
 .DS_Store
 *.sqlite*
 .env*
+*backup*.json
+spotify-auth*
+spotify-client.json

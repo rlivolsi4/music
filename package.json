@@ -1,12 +1,13 @@
 {
   "name": "sonically",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "A structured way to understand and compare your music taste",
   "main": "main.cjs",
   "scripts": {
+    "prestart": "node scripts/ensure-mediaremote.cjs",
     "start": "electron .",
-    "build:mac": "node scripts/build-mac.cjs",
-    "build:public": "node scripts/build-mac.cjs"
+    "build:mac": "node scripts/build-mac.cjs --edition=unified --arch=arm64",
+    "test": "node --test tests/core.test.cjs"
   },
   "keywords": [],
   "author": "",

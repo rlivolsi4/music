@@ -19,7 +19,7 @@
   const head=node('header',null,'profile-heading'),who=node('div'),id=identity();
   const avatar=node('div',null,'profile-portrait');if(id.photo)avatar.append(image(id.photo,'Your profile photo'));else avatar.textContent=(id.name||'S').slice(0,1).toUpperCase();
   who.append(node('span','YOUR LISTENING JOURNAL','profile-kicker'),node('h1',id.name||'Your profile'),node('p',String(state.bio||'A little space for the records that stay with you.')));
-  const edit=node('button','Edit profile ↗');edit.type='button';edit.onclick=editProfile;head.append(avatar,who,edit);page.append(head);
+  const edit=node('button','Edit profile ↗');edit.type='button';edit.onclick=editProfile;const actions=node('div',null,'profile-heading-actions'),publicProfile=node('button','Public profile ↗');publicProfile.type='button';publicProfile.onclick=()=>window.sonicallyPeople?.showMine();actions.append(edit,publicProfile);head.append(avatar,who,actions);page.append(head);
   const section=node('section',null,'profile-shelf');section.append(node('h2',state.albumHeading||'Three records. A little of me.'));
   const grid=node('div',null,'profile-records');const chosen=[...new Set([state.featured,...refs('albums')].filter(Boolean).map(String))].map(album).filter(Boolean).slice(0,3);
   for(let i=0;i<3;i++){if(chosen[i])grid.append(recordCard(chosen[i]));else{const add=node('button','＋ Choose an album','profile-add-record');add.type='button';add.onclick=editProfile;grid.append(add);}}section.append(grid);page.append(section);

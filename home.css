@@ -6,3 +6,11 @@
 @media(prefers-reduced-motion:no-preference){.home-record,.home-sleeve{transition:transform 160ms ease,opacity 160ms ease}.home-record:hover,.home-sleeve:hover{transform:translateY(-3px)}}
 
 body[data-page=home].home-showing-record #spotify-mini-cover{display:none}
+
+/* Three visible queue rows; additional records stay inside the card. */
+#home-page .home-queue{align-self:start;min-width:0}
+#home-queue-list{--queue-row-height:90px;max-height:calc(3 * var(--queue-row-height));overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-gutter:stable}
+#home-queue-list .home-queue-row{box-sizing:border-box;height:var(--queue-row-height)}
+#home-queue-list .home-queue-record{box-sizing:border-box;height:100%}
+#home-queue-count{font-size:10px;color:var(--theme-muted);text-align:right}
+#home-queue-list:focus-visible{outline:2px solid var(--theme-accent);outline-offset:4px;border-radius:5px}
