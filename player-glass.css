@@ -3,7 +3,7 @@
 @property --dock-height{syntax:'<length>';inherits:false;initial-value:88px}
 @property --dock-tint{syntax:'<color>';inherits:true;initial-value:#18211be0}
 html body #spotify-player.anchored-glass,html body dialog.player-host>#spotify-player.anchored-glass,html body #listening-view.player-host>#spotify-player.anchored-glass{
- position:fixed;inset:auto auto 18px 50%!important;left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%);width:min(var(--dock-width),calc(100vw - 40px))!important;height:var(--dock-height);min-height:0;box-sizing:border-box;margin:0!important;padding:12px 20px!important;border:1px solid color-mix(in srgb,var(--theme-text) 15%,transparent)!important;border-radius:calc(var(--dock-height)/2)!important;background:transparent!important;backdrop-filter:none;box-shadow:inset 0 1px 0 #ffffff22,0 12px 34px #00000020;transition:none!important;isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(240px,1.8fr) minmax(0,1fr);align-items:center;gap:16px;overflow:visible
+ position:fixed;inset:auto auto 18px 50%!important;left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%);width:min(var(--dock-width),calc(100vw - 40px))!important;height:var(--dock-height);min-height:0;box-sizing:border-box;margin:0!important;padding:12px 20px!important;border:1px solid color-mix(in oklch,var(--theme-text) 15%,transparent)!important;border-radius:calc(var(--dock-height)/2)!important;background:transparent!important;backdrop-filter:none;box-shadow:inset 0 1px 0 #ffffff22,0 12px 34px #00000020;transition:none!important;isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(240px,1.8fr) minmax(0,1fr);align-items:center;gap:16px;overflow:visible
 }
 html body #spotify-player.anchored-glass.dock-focused{--dock-width:680px;--dock-height:80px}
 html body #spotify-player.anchored-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(145deg,#ffffff12,transparent 42%,#00000005),var(--dock-tint);backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);box-shadow:inset 0 1px 0 #ffffff38,inset 0 -1px 0 #00000018}
@@ -11,8 +11,6 @@ html body #spotify-player.anchored-glass::after{content:'';position:absolute;ins
 html #spotify-player.anchored-glass> *{position:relative;z-index:1;min-width:0}
 html #spotify-player.anchored-glass #spotify-listening-open{display:flex!important;opacity:1;pointer-events:auto;transition:opacity 220ms ease,translate 500ms cubic-bezier(.22,.78,.18,1);translate:0 0}
 html #spotify-player.anchored-glass.dock-focused #spotify-listening-open{opacity:0;pointer-events:none;translate:-10px 0}
-html #spotify-player.anchored-glass #lyrics-now{display:inline-flex!important;opacity:1;transition:opacity 180ms ease}
-html #spotify-player.anchored-glass.dock-hide-lyrics #lyrics-now{opacity:0;pointer-events:none}
 html #spotify-player.anchored-glass #spotify-mini-cover{display:grid!important;width:38px;max-width:38px;flex-basis:38px;opacity:1;transition:max-width 400ms ease,flex-basis 400ms ease,opacity 180ms ease}
 html #spotify-player.anchored-glass.dock-no-art #spotify-mini-cover{max-width:0;flex-basis:0;opacity:0;overflow:hidden}
 html #spotify-player.anchored-glass .player-center{grid-column:2;grid-row:1;width:100%!important;justify-self:center}
@@ -24,3 +22,79 @@ html #spotify-player.anchored-glass #spotify-player-message:not(:empty){grid-col
 @media(max-width:700px){html body #spotify-player.anchored-glass{--dock-width:620px;--dock-height:118px;grid-template-columns:minmax(0,1fr) auto;row-gap:6px}html #spotify-player.anchored-glass .player-center{grid-column:1/-1;grid-row:2}html #spotify-player.anchored-glass .player-utilities{grid-column:2;grid-row:1}html body #spotify-player.anchored-glass.dock-focused{--dock-width:560px;--dock-height:80px;grid-template-columns:minmax(0,1fr) minmax(240px,2fr) minmax(0,1fr)}html #spotify-player.anchored-glass.dock-focused .player-center{grid-column:2;grid-row:1}html #spotify-player.anchored-glass.dock-focused .player-utilities{grid-column:3;grid-row:1}}
 @media(prefers-reduced-motion:reduce){html #spotify-player.anchored-glass *,html #spotify-player.anchored-glass{transition:none!important}}
 @media(prefers-reduced-transparency:reduce){html body #spotify-player.anchored-glass::before{background:var(--theme-panel);backdrop-filter:none;-webkit-backdrop-filter:none}html body #spotify-player.anchored-glass::after{display:none}}
+
+/* The timeline already paints its track and thumb. */
+html body #spotify-player.anchored-glass #spotify-progress{
+ background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important
+}
+
+/* Keep the transport self-contained across dialog and skin changes. */
+@property --record-color{syntax:"<color>";inherits:true;initial-value:#62467d}
+html body #spotify-player.anchored-glass[data-surface]{
+ --theme-text:oklch(0.982324 0.002858 84.56);--theme-muted:oklch(0.865242 0.006829 286.26);--theme-panel:oklch(0.218438 0.007944 274.56);
+ --record-color:oklch(85% .092 var(--record-hue,70));
+ --theme-accent:var(--record-color);--theme-accent-ink:oklch(0.190199 0.010120 294.59);
+ --theme-selected:color-mix(in oklch,var(--theme-text) 10%,transparent);
+ --theme-rule:color-mix(in oklch,var(--theme-text) 38%,transparent);
+ background:transparent!important;color:var(--theme-text);
+ border:1px solid color-mix(in oklch,var(--theme-text) 14%,transparent)!important;
+ box-shadow:0 8px 28px #0002!important;
+}
+html body #spotify-player.anchored-glass[data-surface=paper]{
+ --theme-text:oklch(0.212373 0.009841 294.72);--theme-muted:oklch(0.401838 0.013332 291.53);--theme-panel:oklch(0.985800 0.004513 78.30);
+ --record-color:oklch(40% .085 var(--record-hue,255));--theme-accent-ink:white
+}
+/* A single frosted layer behind the controls, with a rim that catches the light. */
+@media (prefers-reduced-transparency:no-preference){
+ html body #spotify-player.anchored-glass[data-surface=ink]::before{
+  background:
+   linear-gradient(172deg,oklch(100% 0 0 / .1),transparent 42%,oklch(0% 0 0 / .06)),
+   radial-gradient(ellipse 68% 245% at 0% 0%,oklch(48% .1 var(--record-hue,70) / .48),transparent),
+   oklch(16% .009 270 / .71);
+  backdrop-filter:blur(21px) saturate(155%);
+  box-shadow:inset 0 1px 1px #ffffff42,inset 0 -1px 1px #ffffff18,inset 0 0 7px #ffffff0d;
+ }
+ html body #spotify-player.anchored-glass[data-surface=ink]::after{
+  inset:0;padding:1px;
+  background:linear-gradient(127deg,#ffffff9e,transparent 23%,#ffffff21 62%,transparent 79%,#ffffff70);
+  mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);
+  mask-composite:exclude;
+ }
+}
+
+html body #spotify-player.anchored-glass :is(#spotify-now-title,#spotify-previous,#spotify-next,.player-more>summary){color:var(--theme-text)!important}
+html body #spotify-player.anchored-glass :is(#spotify-now-artist,#spotify-elapsed,#spotify-remaining){color:var(--theme-muted)!important;opacity:1;font-size:11px}
+html body #spotify-player.anchored-glass #spotify-toggle{background:var(--record-color)!important;color:var(--theme-accent-ink)!important}
+@media(prefers-reduced-motion:no-preference){
+ html body #spotify-player.anchored-glass[data-surface]{transition:var(--dock-transition,none)!important}
+}
+
+html body #spotify-player.anchored-glass #dock-minimize{
+ font:20px/1 system-ui;width:30px;height:30px;padding:0;border:none;color:var(--theme-text);background:transparent;border-radius:50%
+}
+html body #spotify-player.anchored-glass #dock-minimize:hover{background:var(--theme-selected)}
+html body #spotify-player.anchored-glass #dock-restore{display:none}
+/* Magnet owns geometry even inside the Listening Room's fixed-width dock. */
+html body #spotify-player.anchored-glass[data-magnet]:not([hidden]),
+html body #listening-view.player-host > #spotify-player.anchored-glass[data-magnet]:not([hidden]){
+ --full:min(var(--dock-width),calc(100vw - 40px));
+ --size:66px;
+ left:auto!important;right:calc((50vw - var(--full)/2)*(1 - var(--mag-pull)) + 22px*var(--mag-pull))!important;
+ width:calc(var(--full)*(1 - var(--mag-fold)) + var(--size)*var(--mag-fold))!important;
+ height:calc((var(--dock-height)*(1 - var(--mag-fold)) + var(--size)*var(--mag-fold))*var(--mag-height))!important;
+ transform:none!important;overflow:hidden;border-radius:90px!important;
+}
+html body #spotify-player.anchored-glass[data-magnet] > :not(#dock-restore){
+ opacity:var(--mag-controls)!important;pointer-events:none
+}
+html body #spotify-player.anchored-glass[data-magnet] > :not(#dock-restore){visibility:hidden}
+html body #spotify-player.anchored-glass[data-magnet=moving] > :not(#dock-restore){visibility:visible}
+html body #spotify-player.anchored-glass[data-magnet].dock-focused > #spotify-listening-open{visibility:hidden}
+html body #spotify-player.anchored-glass[data-magnet=closed] > :not(#dock-restore){display:none!important}
+html body #spotify-player.anchored-glass[data-magnet] #dock-restore{
+ display:grid;place-items:center;position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);
+ width:calc(var(--size) - 2px);height:calc(var(--size) - 2px);border:none;border-radius:50%;
+ background:transparent;color:var(--theme-text);font-size:24px;padding:5px;opacity:var(--mag-art);cursor:pointer;outline-offset:-4px
+}
+#spotify-player #dock-restore img{width:100%;height:100%;min-height:0;object-fit:cover;border-radius:50%}
+#spotify-player #dock-restore::after{content:'';position:absolute;inset:1px;border-radius:50%;background:conic-gradient(var(--record-color) var(--progress),var(--theme-rule) 0);mask:radial-gradient(closest-side,transparent calc(100% - 3px),black calc(100% - 2px))}

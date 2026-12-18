@@ -21,17 +21,19 @@ async function build(){
   editions.prepare(root,app,edition.edition);
   fs.mkdirSync(path.join(app,'assets'),{recursive:true});
   fs.writeFileSync(path.join(app,'package.json'),JSON.stringify({name:edition.edition==='personal'?'sonically-personal':'sonically',productName:name,version:pkg.version,description:pkg.description,main:'main.cjs',license:pkg.license},null,2));
-  fs.copyFileSync(path.join(app,'assets/musicbook.icns'),path.join(resources,edition.branding==='plus'?'sonically-plus-inverted.icns':'sonically-default.icns'));
+  const iconName='sonically-'+require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(app,'assets/musicbook.icns'))).digest('hex').slice(0,12)+'.icns';
+  fs.copyFileSync(path.join(app,'assets/musicbook.icns'),path.join(resources,iconName));
   for(const file of ['LICENSE','LICENSES.chromium.html'])fs.copyFileSync(path.join(dist,file),path.join(resources,file));
   fs.rmSync(path.join(resources,'default_app.asar'),{force:true});
   const plist=path.join(contents,'Info.plist');function set(key,value,file=plist){try{execFileSync('/usr/libexec/PlistBuddy',['-c','Set :'+key+' '+value,file],{stdio:'pipe'});}catch{execFileSync('/usr/libexec/PlistBuddy',['-c','Add :'+key+' string '+value,file],{stdio:'pipe'});}}
-  set('CFBundleName',name);set('CFBundleDisplayName',name);set('CFBundleIdentifier',edition.bundleId);set('CFBundleShortVersionString',pkg.version);set('CFBundleVersion',pkg.version);set('CFBundleIconFile',edition.branding==='plus'?'sonically-plus-inverted.icns':'sonically-default.icns');set('CFBundleExecutable',name);
+  set('NSAppleEventsUsageDescription','Sonically controls playback in your music app when you use the player buttons.');set('CFBundleName',name);set('CFBundleDisplayName',name);set('CFBundleIdentifier',edition.bundleId);set('CFBundleShortVersionString',pkg.version);set('CFBundleVersion',pkg.version);set('CFBundleIconFile',iconName);set('CFBundleExecutable',name);
   fs.renameSync(path.join(contents,'MacOS/Electron'),path.join(contents,'MacOS',name));
   for(const helper of fs.readdirSync(path.join(contents,'Frameworks')).filter(f=>/^Electron Helper.*\.app$/.test(f))){const file=path.join(contents,'Frameworks',helper,'Contents/Info.plist');set('CFBundleDisplayName',helper.replace('Electron',name).replace('.app',''),file);set('CFBundleName',helper.replace('Electron',name).replace('.app',''),file);}
   execFileSync('/usr/bin/xattr',['-cr',bundle]);
   const signingIdentity=process.env.SONICALLY_SIGN_IDENTITY||'-';if(signingIdentity==='-')console.warn('Ad hoc signing: Keychain may ask again after updates. Configure SONICALLY_SIGN_IDENTITY for a stable signing identity.');
   execFileSync('/usr/bin/codesign',['--force','--deep','--sign',signingIdentity,'--preserve-metadata=entitlements',bundle],{stdio:'pipe'});
   execFileSync('/usr/bin/codesign',['--verify','--deep','--strict',bundle],{stdio:'pipe'});
+  fs.utimesSync(bundle,new Date(),new Date());
   const zip=path.join(out,name.replaceAll(' ','-')+'-'+pkg.version+'-mac-'+arch+'.zip');execFileSync('/usr/bin/ditto',['-c','-k','--norsrc','--noextattr','--keepParent',bundle,zip]);
   fs.writeFileSync(path.join(folder,'Read me.txt'),name+' '+pkg.version+' — '+(arch==='arm64'?'Apple silicon':'Intel')+' Mac\n\nDrag '+name+'.app into Applications.\n\nThis beta is locally signed and not Apple-notarized.\n\nLibrary data: ~/Library/Application Support/'+edition.dataDirectory+'\nExisting Plus libraries remain separate; export a backup there and restore it here only if you want to replace this library. No personal library or Spotify credentials are included in this download.\n');
   console.log(JSON.stringify({zip,arch,edition:edition.edition,name}));

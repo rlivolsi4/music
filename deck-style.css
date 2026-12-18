@@ -1,0 +1,12 @@
+#home-page #home-now button.empty-vinyl{
+ display:block;width:40%;max-width:320px;flex:none;aspect-ratio:1;padding:0!important;
+ color:var(--theme-accent)!important;border:0!important;background:none!important;
+ box-shadow:none!important;overflow:visible;cursor:pointer
+}
+.empty-vinyl svg{display:block;width:100%;height:auto;pointer-events:none}
+.empty-vinyl .deck-paper{fill:var(--theme-bg)}
+.empty-vinyl .deck-arm{transform-origin:88px 20px}
+@media(prefers-reduced-motion:no-preference){
+ .empty-vinyl .deck-arm{transition:transform .54s cubic-bezier(.32,0,.19,1)}
+ .empty-vinyl:is(:hover,:focus-visible) .deck-arm{transform:rotate(17deg)}
+}

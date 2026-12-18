@@ -3,6 +3,7 @@
  const norm=value=>String(value||'').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
  const albumName=value=>String(value||'').replace(/\s*[([][^)\]]*(?:deluxe|remaster|anniversary|expanded|edition)[^)\]]*[)\]]\s*$/i,'').replace(/\s*[-–—]\s*(?:\d{4}\s+)?(?:deluxe|remaster|expanded|anniversary).*$/i,'');
  const entries=[
+  ['Pet Sounds',['The Beach Boys','Beach Boys'],'Hybrid','#111410','#29231d','#f4c697'],
   ['Purple Rain',['Prince','Prince and The Revolution','Prince & The Revolution'],'Purple velvet','#170e28','#28183e','#d6a7ff'],
   ['Demon Days',['Gorillaz'],'After dark','#111b19','#1c2c26','#c9d69a'],
   ['Parachutes',['Coldplay'],'Amber globe','#21170d','#332515','#edc37b'],
@@ -27,3 +28,10 @@
  function find(album,artist){const title=norm(albumName(album)),who=norm(artist);if(!title||!who)return null;return palettes.find(p=>norm(p.album)===title&&p.artists.some(a=>norm(a)===who))||null;}
  const api={find,palettes};if(typeof module==='object'&&module.exports)module.exports=api;else root.sonicallyAlbumPalettes=api;
 })(globalThis);
+
+// Shared by the automatic room and Studio's editable light map.
+if(typeof window!=='undefined')window.roomLights=v=>['A','B','C'].map(id=>{
+ const color=f=>v[id+'color']+Math.round(255*v[id+'power']*f/100).toString(16).padStart(2,'0');
+ const stops=id==='C'?color(1)+',transparent':color(1)+','+color(.52)+' 39%,'+color(.13)+' 70%,transparent 98%';
+ return 'radial-gradient(ellipse '+v[id+'spread']+'% '+v[id+'stretch']+'% at '+v[id+'x']+'% '+v[id+'y']+'%,'+stops+')';
+}).join(',');

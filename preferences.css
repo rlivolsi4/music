@@ -1,0 +1,53 @@
+#preferences-tabs{
+ display:flex;flex-wrap:wrap;gap:4px clamp(14px,2vw,32px);margin-bottom:12px;
+ border-bottom:1px solid var(--theme-rule)
+}
+html[data-theme] body #preferences-tabs button{
+ font:500 14px/1.4 system-ui;color:var(--theme-muted);height:40px;
+ padding:0 0 8px;border-radius:0;background:none;box-shadow:none;border:0;
+ border-bottom:2px solid transparent
+}
+html[data-theme] body #preferences-tabs button:is(:hover,[aria-selected=true]){color:var(--theme-text)}
+html[data-theme] body #preferences-tabs button[aria-selected=true]{border-bottom-color:var(--theme-accent)}
+html[data-theme] body #settings-page .settings-card:first-child{border-top:none!important}
+html[data-theme] body #settings-page .settings-grid{max-width:1050px!important}
+#settings-page .settings-content{padding-bottom:105px}
+#settings-page .settings-card .appearance-surprises{
+ display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0;padding:13px 0;
+ border-top:1px solid var(--theme-rule);color:var(--theme-text);font:14px system-ui;cursor:pointer
+}
+#settings-page .appearance-surprises strong{font-weight:500}
+#settings-page .appearance-surprises small{display:block;font:13px/1.5 system-ui;color:var(--theme-muted);margin-top:3px}
+#settings-page .appearance-surprises input[role=switch]{
+ appearance:none;flex:none;box-sizing:border-box;width:36px;height:21px;
+ border:1px solid var(--theme-dim);border-radius:12px;background:var(--theme-input);padding:2px;margin:0;cursor:pointer
+}
+#settings-page .appearance-surprises input[role=switch]::before{
+ content:'';display:block;width:15px;height:15px;background:var(--theme-text);border-radius:50%
+}
+#settings-page .appearance-surprises input[role=switch]:checked{background:var(--theme-accent);border-color:var(--theme-accent)}
+#settings-page .appearance-surprises input[role=switch]:checked::before{background:var(--theme-accent-ink);transform:translateX(15px)}
+#appearance-status{color:var(--theme-muted);font:12px system-ui}
+#settings-page #profile-settings{max-width:480px}
+.settings-photo{width:92px;height:92px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--theme-input);margin-bottom:18px;color:var(--theme-muted)}
+.settings-photo img{width:100%;height:100%;object-fit:cover}
+.settings-photo svg{width:50%}
+#settings-page #profile-name{display:block;width:100%;box-sizing:border-box}
+#settings-page .profile-photo-actions button{flex:none}
+html[data-theme] body #settings-page #profile-settings{border-top:none!important}
+#settings-page .settings-updates h3 small{display:block;color:var(--theme-muted);font:13px/1.6 system-ui;letter-spacing:0;margin-top:4px}
+html[data-theme] body #settings-page :is(.settings-backups,.settings-library) button{display:inline-flex;margin-right:6px}
+#settings-page #profile-settings .profile-link{color:var(--theme-accent);background:none;border:0;box-shadow:none}
+@media(max-height:760px){
+ html[data-theme] body #settings-page #settings-skins{gap:10px 16px!important;margin:12px 0!important}
+ html[data-theme] body #settings-page #settings-skins .skin-swatch{height:40px!important}
+ #settings-page #settings-skins .skin-swatch::before{font-size:26px}
+ #settings-page .settings-appearance>p{display:none}
+ #settings-page .settings-card .appearance-surprises{padding:9px 0}
+ #settings-page .settings-card .appearance-surprises small{margin-top:0}
+ html[data-theme] body #settings-page .settings-appearance{padding-top:4px!important}
+}
+@media(max-height:690px){
+ #settings-page .settings-appearance h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ html[data-theme] body #settings-page #settings-skins{margin-top:0!important}
+}

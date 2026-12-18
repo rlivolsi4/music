@@ -1,8 +1,10 @@
-.album-progress{max-width:400px;margin:18px 0 24px}
+/* Track lengths set the spacing. The player owns precise seeking. */
+.album-progress{display:flex;align-items:center;gap:12px;max-width:370px;margin:14px 0 20px}
 .album-progress[hidden]{display:none}
-.album-progress-segments{display:flex;align-items:center;gap:4px;height:8px}
-.album-progress-segment{display:block;flex:1;min-width:0;height:3px;border-radius:2px;background:var(--theme-rule);transition:background-color 180ms ease,height 180ms ease}
-.album-progress-segment.passed{background:color-mix(in srgb,var(--theme-accent) 45%,var(--theme-rule))}
-.album-progress-segment.current{height:6px;background:var(--theme-accent)}
-.album-progress-label{display:block;margin-top:7px;font:10px/1.5 var(--signal-mono,monospace);color:var(--theme-muted);letter-spacing:.3px}
-@media(prefers-reduced-motion:reduce){.album-progress-segment{transition:none}}
+.album-progress-segments{display:flex;flex:1;min-width:0;align-items:center;gap:clamp(1px,.25vw,3px);height:12px;overflow:hidden}
+.album-progress-segment{flex:1 1 0;min-width:0;height:8px;transform:scaleY(.375);border-radius:4px;background:color-mix(in oklch,var(--theme-text) 18%,transparent)}
+.album-progress-segment.passed{background:color-mix(in oklch,var(--theme-accent) 62%,transparent)}
+.album-progress-segment.current{transform:scaleY(1);background:var(--theme-accent)}
+.album-progress-label{white-space:nowrap;color:var(--theme-muted);font:12px/1.4 system-ui;font-variant-numeric:tabular-nums}
+.album-progress-label strong{font-weight:620;color:var(--theme-text)}
+@media(prefers-reduced-motion:no-preference){.album-progress-segment{transition:background-color 180ms ease,transform 180ms ease}}

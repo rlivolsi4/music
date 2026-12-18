@@ -1,1 +1,8 @@
-(function(root){const release={version:'1.4.0',title:'A room for every record.',items:[['One Sonically','A local music journal with Mac playback and links to your preferred music service.'],['Follow the music','A stable glass player, curated listening-room atmospheres and line-by-line synced lyrics where available.'],['Keep your place','Segmented album progress, album and song notes, and tracklists that follow the record.'],['A smoother collection','Faster playback updates, bounded catalog searches and fewer background redraws.']]};if(typeof module==='object'&&module.exports)module.exports=release;else root.musicReleaseNotes=release;})(typeof window==='object'?window:globalThis);
+(function(root){
+ const release={version:'1.4.37',title:'Second Pressing',items:[
+ ['Record Cabinet','Glass labels show ratings directly on album covers in Grid and Shelves.'],
+ ['Performance','Faster album matching, lighter song browsing and fewer background checks.'],
+ ['Rosewater','A richer pink background, plum text and deeper raspberry accents.']
+ ]};
+ if(typeof module==='object'&&module.exports)module.exports=release;else root.musicReleaseNotes=release;
+})(typeof window==='object'?window:globalThis);

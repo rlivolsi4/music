@@ -1,7 +1,6 @@
 // Layout preferences stay on this Mac; library data is untouched.
 (()=>{
- const root=document.documentElement,aside=document.querySelector('aside');aside.id='musicbook-sidebar';
- const toggle=document.createElement('button');toggle.id='sidebar-toggle';toggle.type='button';toggle.setAttribute('aria-controls',aside.id);toggle.innerHTML='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 4v12"/></svg>';aside.prepend(toggle);
+ const aside=document.querySelector('aside');aside.id='musicbook-sidebar';
  const brand=aside.querySelector('.brand');const logo=document.createElement('span');logo.className='signal-logo';logo.setAttribute('aria-hidden','true');const image=document.createElement('img');image.src='assets/musicbook-icon.png';image.alt='';logo.append(image);brand.prepend(logo);
  const names={home:['Home','⌂'],albums:['Record cabinet','◉'],songs:['Songs','♫'],history:['Listening History','◷'],settings:['Settings','⚙']};
  const wordmark=document.createElement('span');wordmark.className='brand-wordmark';for(const node of [...brand.childNodes])if(node!==logo)wordmark.append(node);brand.append(wordmark);
@@ -11,14 +10,44 @@
  for(const [id,path]of Object.entries(paths)){const icon=document.querySelector('#nav-'+id+' .nav-symbol');icon.innerHTML='<svg viewBox="0 0 20 22" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';}
  let profile={name:'',photo:''};try{const saved=JSON.parse(localStorage.getItem('musicbook.profile')||'{}');if(typeof saved.name==='string')profile.name=saved.name.slice(0,60);if(typeof saved.photo==='string'&&/^data:image\/jpeg;base64,/.test(saved.photo)&&saved.photo.length<150000)profile.photo=saved.photo;}catch{}
  const avatar=document.createElement('button');avatar.type='button';avatar.id='sidebar-profile';avatar.title='Your profile';avatar.setAttribute('aria-label','Your profile');const circle=document.createElement('span');circle.className='profile-avatar';const profileName=document.createElement('span');profileName.className='profile-name';avatar.append(circle,profileName);document.querySelector('#nav-settings').before(avatar);
- const card=document.createElement('section');card.className='settings-card';card.id='profile-settings';card.innerHTML='<span class="settings-kicker">PERSONAL TOUCH</span><h3>Profile</h3><p>Your name and photo stay on this Mac.</p><label for="profile-name">Name<input id="profile-name" maxlength="60" autocomplete="given-name"></label><div class="profile-photo-actions"><button type="button" id="profile-photo-choose">Choose photo…</button><button type="button" id="profile-photo-remove">Remove photo</button></div><input id="profile-photo-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><span id="profile-status" role="status"></span>';document.querySelector('#settings-personal-grid').append(card);
+ const card=document.createElement('section');card.className='settings-card';card.id='profile-settings';card.innerHTML='<span class="settings-kicker">PERSONAL TOUCH</span><h3>Profile</h3><p>Your name and photo stay on this Mac.</p><div class="settings-photo" aria-hidden="true"></div><label for="profile-name">Display name<input id="profile-name" maxlength="60" autocomplete="given-name"></label><div class="profile-photo-actions"><button type="button" id="profile-photo-choose">Choose photo…</button><button type="button" id="profile-photo-remove">Remove photo</button></div><input id="profile-photo-file" type="file" accept="image/png,image/jpeg,image/webp" hidden><span id="profile-status" role="status"></span>';document.querySelector('#settings-personal-grid').append(card);
  const name=document.querySelector('#profile-name'),file=document.querySelector('#profile-photo-file'),status=document.querySelector('#profile-status');name.value=profile.name;
- function paintProfile(){circle.replaceChildren();if(profile.photo){const image=document.createElement('img');image.src=profile.photo;image.alt='Your profile photo';circle.append(image);}else circle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';profileName.textContent=profile.name||'Your profile';document.querySelector('#profile-photo-remove').hidden=!profile.photo;}
+ function paintProfile(){circle.replaceChildren();if(profile.photo){const image=document.createElement('img');image.src=profile.photo;image.alt='Your profile photo';circle.append(image);}else circle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>';const portrait=card.querySelector('.settings-photo');if(portrait)portrait.replaceChildren(circle.firstElementChild.cloneNode(true));profileName.textContent=profile.name||'Your profile';document.querySelector('#profile-photo-remove').hidden=!profile.photo;}
  function saveProfile(){try{localStorage.setItem('musicbook.profile',JSON.stringify(profile));status.textContent='';}catch{status.textContent='Couldn’t save this profile on your Mac.';}paintProfile();document.dispatchEvent(new Event('sonically-profile-changed'));}
- name.onchange=()=>{profile.name=name.value.trim();saveProfile();};avatar.onclick=()=>{showPage('settings');card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});name.focus({preventScroll:true});};document.querySelector('#profile-photo-choose').onclick=()=>file.click();document.querySelector('#profile-photo-remove').onclick=()=>{profile.photo='';file.value='';saveProfile();};
- file.onchange=async()=>{const chosen=file.files[0];if(!chosen)return;if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>5*1024*1024){status.textContent='Choose a PNG, JPEG, or WebP under 5 MB.';file.value='';return;}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Image read failed'));reader.readAsDataURL(chosen);});const image=new Image();image.src=source;await image.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=160;const ctx=canvas.getContext('2d'),side=Math.min(image.width,image.height);ctx.fillStyle='#f5f2ec';ctx.fillRect(0,0,160,160);ctx.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,160,160);profile.photo=canvas.toDataURL('image/jpeg',.85);saveProfile();}catch{status.textContent='Couldn’t open that image. Try another photo.';}finally{file.value='';}};paintProfile();
+ const validProfileName=window.profileLanguage.guard(name);
+ name.onchange=()=>{if(!validProfileName())return;profile.name=name.value.trim();saveProfile();};avatar.onclick=()=>{showPage('settings');window.showPreference?.('Profile');card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});name.focus({preventScroll:true});};document.querySelector('#profile-photo-choose').onclick=()=>file.click();document.querySelector('#profile-photo-remove').onclick=()=>{profile.photo='';file.value='';saveProfile();};
+ file.onchange=async()=>{const chosen=file.files[0];if(!chosen)return;if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>5*1024*1024){status.textContent='Choose a PNG, JPEG, or WebP under 5 MB.';file.value='';return;}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Image read failed'));reader.readAsDataURL(chosen);});const image=new Image();image.src=source;await image.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=224;const ctx=canvas.getContext('2d'),side=Math.min(image.width,image.height);ctx.fillStyle='#f5f2ec';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,canvas.width,canvas.height);profile.photo=canvas.toDataURL('image/jpeg',.85);saveProfile();}catch{status.textContent='Couldn’t open that image. Try another photo.';}finally{file.value='';}};paintProfile();
  document.addEventListener('sonically-profile-saved',()=>{try{const saved=JSON.parse(localStorage.getItem('musicbook.profile')||'{}');profile.name=saved.name||'';profile.photo=saved.photo||'';name.value=profile.name;paintProfile();}catch{}});
- function reflect(){const collapsed=root.dataset.sidebar==='collapsed';toggle.setAttribute('aria-expanded',String(!collapsed));toggle.setAttribute('aria-label',collapsed?'Expand sidebar':'Collapse sidebar');toggle.title=collapsed?'Expand sidebar':'Collapse sidebar';}
- toggle.onclick=()=>{document.dispatchEvent(new Event('musicbook-sidebar-will-change'));root.dataset.sidebar=root.dataset.sidebar==='collapsed'?'expanded':'collapsed';try{localStorage.setItem('musicbook.sidebar',root.dataset.sidebar);}catch{}reflect();};reflect();
- document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.altKey&&e.code==='KeyS'&&!document.querySelector('dialog[open]')){e.preventDefault();toggle.click();}});
+ // Keep the compact rail fixed. Reveal names on hover and keyboard focus.
+ const tip=document.createElement('div');
+ tip.className='rail-hint';tip.setAttribute('aria-hidden','true');tip.hidden=true;document.body.append(tip);
+ const firstHoverDelay=240,skipDelay=450;
+ let timer,owner,skipUntil=0;
+ function hideHint(button,allowSkip=false){
+  if(button&&button!==owner)return;
+  clearTimeout(timer);
+  if(!allowSkip)skipUntil=0;
+  else if(!tip.hidden)skipUntil=performance.now()+skipDelay;
+  tip.hidden=true;owner=null;
+ }
+ function showHint(button,immediate){
+  clearTimeout(timer);owner=button;
+  function reveal(){
+   const r=button.getBoundingClientRect();
+   tip.textContent=button.getAttribute('aria-label');
+   tip.style.top=r.top+r.height/2+'px';tip.hidden=false;
+  }
+  if(immediate||!tip.hidden||performance.now()<skipUntil)reveal();
+  else timer=setTimeout(reveal,firstHoverDelay);
+ }
+ for(const button of aside.querySelectorAll('button[aria-label]')){
+  button.removeAttribute('title');
+  button.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')showHint(button,false)});
+  button.addEventListener('focus',()=>{if(button.matches(':focus-visible'))showHint(button,true)});
+  button.addEventListener('pointerleave',()=>hideHint(button,true));
+  button.addEventListener('blur',()=>hideHint(button));
+ }
+ document.addEventListener('pointerdown',()=>hideHint(),true);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')hideHint()});
+ window.addEventListener('blur',()=>hideHint());
 })();

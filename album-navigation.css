@@ -1,1 +1,164 @@
 .album-navigation{display:flex;align-items:center;gap:7px;margin-right:12px}.album-navigation[hidden]{display:none!important}.album-navigation button{width:30px;height:30px;padding:0!important;font:24px/1 Georgia!important;border:1px solid var(--theme-rule)!important;border-radius:50%;background:transparent;color:var(--theme-text)}.album-navigation button:disabled{opacity:.25}.album-navigation-position{min-width:52px;text-align:center;font:10px var(--signal-mono,monospace);color:var(--theme-muted);font-variant-numeric:tabular-nums}@media(max-width:650px){.album-navigation{gap:4px;margin-right:5px}.album-navigation-position{min-width:44px;font-size:9px}}
+
+/* Keep the form's submit action reachable above the player. */
+#editor .album-window-actions #save {
+ width:auto; height:auto; min-height:32px; padding:8px 14px;
+ font:600 12px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;
+ white-space:nowrap; border-radius:9px;
+ background:var(--theme-primary); color:var(--theme-accent-ink);
+}
+#editor .album-window-actions {flex-wrap:wrap;justify-content:flex-end}
+
+/* Expanded album journal */
+html body #editor.journal-mode[open]{
+ --gold:var(--theme-accent);--line:1px solid var(--theme-rule);
+ --theme-muted:color-mix(in oklch,var(--theme-text) 74%,var(--theme-bg));
+ background:var(--journal-lights,linear-gradient(transparent,transparent)),var(--theme-bg)!important;color:var(--theme-text)
+}
+#editor.journal-mode::before,#editor.journal-mode::after,#editor.journal-mode #form>.sheet-footer,#editor.journal-mode #form>.sheet-scroll>:not(#journal){display:none!important}
+html body #editor.journal-mode #form>.sheet-scroll{background:transparent!important;padding:0!important;display:block!important;overflow:hidden!important;flex:1;min-height:0}
+html body #editor.journal-mode #form>.sheet-top{background:transparent!important;border:0;padding:18px 3.5vw;min-height:66px}
+#editor.journal-mode #formtitle{font:14px system-ui;color:var(--theme-text)}
+#editor.journal-mode #formtitle:before{content:'●';margin-right:10px;color:var(--gold);font-size:11px}
+#editor.journal-mode #error:empty{display:none}
+#editor.journal-mode #error{margin:0 5vw;color:var(--theme-error)}
+#editor.journal-mode #journal{display:grid;grid-template-columns:clamp(285px,24vw,358px) minmax(0,1fr);gap:clamp(32px,6vw,90px);width:min(92vw,1216px);height:100%;margin:auto;padding-top:clamp(4px,1.6vh,18px);font:14px -apple-system,BlinkMacSystemFont,sans-serif;color:var(--theme-text)}
+#journal [hidden]{display:none!important}
+#journal .j-left,#journal .j-right{min-width:0;overflow:auto;scrollbar-width:thin;scrollbar-color:color-mix(in oklch,var(--theme-text) 20%,transparent) transparent;padding:0 3px 28px;overscroll-behavior:contain}
+#journal .j-left{padding-inline:14px;margin-inline:-14px}
+html body #editor #journal #cover-preview{width:min(100%,clamp(190px,calc(100dvh - 640px),358px))!important;height:auto!important;max-width:none;aspect-ratio:1;border-radius:16px;box-shadow:0 8px 20px -9px #0003;margin:0;overflow:hidden}
+#journal #cover-preview img{width:100%;height:100%;object-fit:contain}
+#journal #j-title{font:clamp(29px,2.6vw,39px)/1.1 Georgia,serif;letter-spacing:-1px;margin:18px 0 6px;color:var(--theme-text);overflow-wrap:anywhere}
+#j-artist{font-size:17px}#j-meta,#j-rank{font-size:13px;color:var(--theme-muted);margin-top:6px}
+#journal :is(.j-score,.j-actions,.j-top,.j-review-top,#j-tabs){display:flex;align-items:center;gap:9px}
+#journal :is(.j-score,.j-top,.j-review-top){justify-content:space-between}
+#journal .j-score{border-top:var(--line);margin:18px 0 8px;padding-top:12px}
+#j-score-label,#j-context label{color:var(--theme-muted);font:550 10px system-ui;letter-spacing:1.45px}
+#j-value{font:32px Georgia;color:var(--theme-text)}
+#editor #journal :is(#rating-overview,#overview-categories,#review-panel,#tracks-panel,#tracklist,#connection-overview){background:transparent!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;max-height:none!important;height:auto!important;overflow:visible!important}
+#editor #journal :is(.criteria-heading,.rating-edit-title,.rating-heading,#rating-hint,.review-label,.rating-weight,#connection-overview h3 span){display:none!important}
+#editor #journal #overview-categories{display:block}
+#editor #journal #overview-categories>div,#editor #journal #ratings .rating{display:grid;grid-template-columns:42% 1fr 40px;align-items:center;gap:6px;height:31px;min-height:0;border:0;padding:0;margin:0;background:none}
+#editor #journal #overview-categories .category-name{grid-area:1/1;font:13px system-ui;color:var(--theme-text);letter-spacing:0;text-transform:none;margin:0}
+#editor #journal #overview-categories strong{grid-area:1/3;text-align:right;font:500 14px system-ui;color:var(--theme-text)}
+#editor #journal #overview-categories .category-meter{grid-area:1/2;background:color-mix(in oklch,var(--theme-text) 10%,transparent);height:5px;margin:0;border-radius:5px}
+#editor #journal #overview-categories .category-meter i{background:var(--gold)}
+#editor #journal #connection-overview:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin:8px 0 12px!important}
+#editor #journal #connection-overview :is(h3,p){font:13px system-ui;color:var(--theme-muted);margin:0}
+#editor #journal #ratings{border:0;display:block;padding:0;margin:0 0 12px;background:none}
+#editor #journal #ratings .rating-label{display:flex;align-items:center;gap:4px;min-width:0}
+#editor #journal #ratings label{font:13px system-ui;color:var(--theme-text)}
+#editor #journal #ratings input[type=number]{padding:2px;width:40px;height:25px;border-radius:6px;font-size:13px;text-align:center}
+#editor #journal #ratings input[type=range]{width:100%;min-width:0;accent-color:var(--gold)}
+#journal #j-edit button:last-child{margin-left:auto}
+#editor #journal :is(.j-actions,.j-review-top,.track-heading) button,#editor #journal #j-tabs button{border:var(--line);border-radius:30px;padding:9px 15px;font:13px system-ui;background:color-mix(in oklch,var(--theme-text) 3%,transparent);color:var(--theme-text)}
+#editor #journal button:hover{color:var(--gold);background-color:color-mix(in oklch,var(--theme-accent) 9%,transparent)}
+#editor #journal .j-actions .j-main{background:var(--gold);color:var(--theme-accent-ink)}
+#j-listen{margin-top:16px;font-size:13px;color:var(--theme-muted)}
+#j-listen summary{cursor:pointer}
+#journal .j-top{border-bottom:var(--line);padding-bottom:16px;flex-wrap:wrap}
+#editor #journal #j-tabs{padding:4px;background:var(--theme-raised);border:var(--line);border-radius:30px;gap:0}
+#editor #journal #j-tabs button{border:0;background:transparent;font-size:14px}
+#editor #journal #j-tabs [aria-pressed=true]{background:color-mix(in oklch,var(--theme-accent) 17%,transparent);color:var(--theme-text)}
+#editor #journal #album-save-state{display:block;font:12px system-ui;color:var(--theme-muted)}
+#editor #journal #listening-context{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:22px 0;margin:0;border:0;border-bottom:var(--line);gap:0;background:transparent}
+#editor #journal #listening-context label{display:block;position:relative;padding:0 3px 0 50px;min-width:0;width:auto;border-left:var(--line);text-transform:uppercase;line-height:16px}
+#editor #journal #listening-context label:first-child{border:none;padding-left:33px}
+#journal #listening-context svg{position:absolute;left:17px;top:9px;color:var(--theme-accent);pointer-events:none}
+#journal #listening-context label:first-child svg{left:2px}
+#editor #journal #listening-context :is(input,select){display:block;width:100%;max-width:166px;min-width:0;background:transparent;border:0;color:var(--theme-text);font:15px system-ui;letter-spacing:0;cursor:pointer;margin:4px 0 0;padding:0 16px 0 0;height:23px;box-shadow:none;appearance:none}
+#journal #listening-context label:after{content:'⌄';color:var(--theme-accent);position:absolute;right:12%;bottom:4px;pointer-events:none;font-size:14px}
+#journal #listening-context input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#journal .j-empty:not(:focus-within) input::-webkit-datetime-edit{opacity:0}
+#journal .j-empty:not(:focus-within):before{content:'Set date';position:absolute;bottom:2px;font:15px system-ui;text-transform:none;letter-spacing:0;color:var(--theme-text);pointer-events:none}
+#j-notes{padding-top:28px}
+#j-favorite{font-size:13px;color:var(--gold);min-width:0;overflow-wrap:anywhere}
+#journal #edit-review{flex-shrink:0}
+#j-copy{font:clamp(18px,1.4vw,21px)/1.62 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--theme-text);margin-top:24px}
+#j-copy blockquote{margin:0 0 27px;padding-left:22px;border-left:3px solid var(--gold);font:italic 1.3em/1.4 Georgia,serif;color:var(--theme-text);text-wrap:balance}
+#j-copy .j-mention{color:var(--theme-text)}
+#journal #review-notes{font:19px/1.6 Georgia,serif;color:var(--theme-text);min-height:245px}
+#journal #tracks-panel .track-row{min-height:46px;border:0;border-bottom:var(--line);padding:4px 8px;background:transparent}
+#journal #tracks-panel .track-title{color:var(--theme-text);font:15px system-ui}
+#journal #tracks-panel .track-mark.marked{color:var(--gold)}
+#journal #tracks-panel .track-heading{margin-top:12px}
+#journal .detail-editor-heading{flex-wrap:wrap}
+#journal .detail-editor-heading .identity-fields{width:100%}
+@media(max-width:1100px){
+ #editor #journal #listening-context label,#editor #journal #listening-context label:first-child{padding-left:9px;letter-spacing:.6px}
+ #journal #listening-context svg{display:none}
+ #editor #journal #listening-context :is(input,select){font-size:13px}
+ #journal #listening-context label:after{right:3%}
+ #editor #journal .j-actions button{padding:7px 9px}
+}
+#editor #journal #connection-overview>div{display:flex;align-items:center;justify-content:space-between;width:100%}
+#editor #journal #connection-overview>div p{margin:0}
+html body #editor.journal-mode #form #save{color:var(--theme-accent-ink)!important;background:var(--theme-accent)!important;border-radius:24px}
+#editor.journal-mode .album-window-actions :is(button,summary):not(#save){color:var(--theme-text)}
+#editor.journal-mode #album-options .album-options-menu{background:var(--theme-panel);color:var(--theme-text)}
+#editor.journal-mode #album-options #delete{color:var(--theme-error)}
+#editor #journal #tracks-panel :is(.track-duration,.track-number,#track-source,.track-heading h3){color:var(--theme-muted)}
+#editor #journal #tracks-panel .track-row{min-height:42px;height:auto;padding-block:3px}
+#editor #journal #tracks-panel .track-row:hover{background:color-mix(in oklch,var(--theme-accent) 5%,transparent)}
+#editor #journal #tracks-panel .track-row :is(.track-mark:not(.marked),.track-more){opacity:.55}
+#editor #journal #tracks-panel .track-row:is(:hover,:focus-within) button{opacity:1}
+#editor #journal #tracks-panel .track-heading h3,#editor #journal #tracks-panel #track-source{display:none}
+#editor #journal #tracks-panel .track-heading{justify-content:flex-end;margin:6px 0}
+#editor #journal #tracks-panel #find-tracks{padding:5px 9px;font-size:12px}
+#editor #journal #ratings input[type=number],#editor #journal #review-notes,#editor #journal #album-details :is(input,textarea){background:color-mix(in oklch,var(--theme-text) 4%,transparent)!important;color:var(--theme-text)!important;border:1px solid color-mix(in oklch,var(--theme-text) 20%,transparent)!important;min-width:0;box-sizing:border-box}
+#editor #journal #ratings input[type=number]::-webkit-inner-spin-button{appearance:none}
+#editor #journal #ratings input[type=range]{appearance:none;background:linear-gradient(to right,color-mix(in oklch,var(--theme-accent) 53%,transparent) var(--pct),color-mix(in oklch,var(--theme-text) 13%,transparent) var(--pct))!important;border:0;height:4px;padding:0;border-radius:6px}
+#editor #journal #ratings input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--theme-accent);width:13px;height:13px;border-radius:50%;box-shadow:0 1px 4px #0003}
+#editor #journal #review-notes{font:19px/1.6 Georgia,serif!important}
+#editor #journal #album-details{background:var(--theme-panel);padding:16px;border:var(--line);margin:12px 0;display:block}
+#editor #journal #album-details[hidden]{display:none!important}
+#editor #journal #album-details .identity-fields{display:grid;grid-template-columns:1fr;gap:10px}
+#editor #journal #album-details .identity-fields input{font:16px system-ui!important;padding:8px!important;width:100%;height:auto}
+#editor #journal #j-listen :is(.spotify-album-actions,.listening-choice){display:flex;flex-wrap:wrap;gap:6px}
+#editor #journal #j-listen :is(.spotify-album-actions,.listening-choice)[hidden]{display:none!important}
+#editor #journal #j-edit button{padding:7px 11px}
+#editor #journal #j-edit button:last-child{background:none;border:0;color:var(--theme-muted)}
+#editor #journal #j-copy:empty{display:none}
+#editor #journal #tracks-panel .track-row.j-current{background:color-mix(in oklch,var(--theme-accent) 9%,transparent);border-radius:9px}
+#editor #journal #tracks-panel .j-current :is(.track-number,.track-title){color:var(--gold)}
+#editor #journal #album-details :is(label,.metadata-line,summary,#metadata-status),#editor #journal #j-listen button{color:var(--theme-text)}
+html body #editor #journal #ratings .rating{grid-template-columns:42% minmax(0,1fr) 44px!important;width:100%;box-sizing:border-box}
+html body #editor #journal #ratings .rating input[type=number]{width:42px!important;max-width:100%;min-width:0!important}
+#editor.journal-mode #form .album-navigation{color:var(--theme-text)}
+#editor.journal-mode .album-navigation-position{color:var(--theme-muted)}
+#editor #journal #j-sliders .rating-label{font-size:12px}
+#editor #journal #connection-rating .rating-label label{font-size:12px}
+#editor #journal #tracks-panel:has(#tracklist:empty) #track-source{display:block}
+#editor #journal .j-right #album-save-state{white-space:nowrap}
+@media(max-height:760px){
+ #editor #journal #review-notes{height:clamp(180px,32vh,235px);min-height:170px}
+ #journal .j-left,#journal .j-right{scroll-padding-block:12px}
+}
+#editor #journal .j-right #j-notes .j-review-top{gap:12px}
+#editor #journal .j-left #j-meta{text-transform:none}
+#editor #journal #listening-context label:focus-within{color:var(--gold)}
+#editor #journal #listening-context select:focus-visible{outline:1px solid var(--gold)}
+
+/* Keep secondary controls quiet while retaining keyboard focus outlines. */
+html body #editor.journal-mode #journal :is(.j-actions,.j-review-top) button:not(.j-main),
+html body #editor.journal-mode #journal #j-tabs,
+html body #editor.journal-mode .album-navigation button{
+ border-color:transparent!important;background:color-mix(in oklch,var(--theme-text) 6%,transparent)
+}
+html body #editor.journal-mode #journal :is(.j-actions,.j-review-top) button:not(.j-main):hover{
+ background:color-mix(in oklch,var(--theme-accent) 12%,transparent);color:var(--theme-text)
+}
+
+#editor #journal #tracks-panel .track-row{margin-inline:0;width:100%;box-sizing:border-box;min-width:0}
+#editor #journal #tracks-panel .track-title{min-width:0;overflow-wrap:anywhere}
+#editor #journal #j-listen{display:flex;flex-direction:column;gap:8px}
+#editor #journal #j-listen :is(.spotify-album-actions,.listening-choice,.queue-choice-actions){
+ display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0;padding:0;background:none;border:0;min-width:0
+}
+#editor #journal #j-listen :is(.queue-choice-copy,#queue-save-status:empty){display:none}
+#editor #journal #j-listen :is(.queue-choice-actions button,#spotify-album-play,.spotify-more summary){
+ font:500 12px system-ui;padding:7px 12px;border:0;border-radius:24px;background:color-mix(in oklch,var(--theme-text) 7%,transparent);color:var(--theme-text);white-space:normal
+}
+#editor #journal #j-listen #spotify-album-play{background:var(--theme-accent);color:var(--theme-accent-ink)}
+#editor #journal #j-listen button:enabled:hover{filter:brightness(.91)}
+#editor #journal #j-listen #queue-save-status{color:var(--theme-muted);font:12px system-ui}
