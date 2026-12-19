@@ -21,5 +21,13 @@
   return {...incoming,receivedAt:now};
  }
  function snapshot(state){const t=state?.item;if(!t||typeof t.title!=='string'||typeof t.artist!=='string'||typeof t.album!=='string'||t.title.length+t.artist.length+t.album.length>1800||!Number.isFinite(t.duration)||t.duration<0||t.duration>86400000)return null;return {item:{title:t.title,artist:t.artist,artists:Array.isArray(t.artists)?t.artists.filter(a=>typeof a==='string').slice(0,20):[],album:t.album,uri:typeof t.uri==='string'?t.uri:'',duration:t.duration,cover:/^https:\/\/i\.scdn\.co\//.test(t.cover||'')?t.cover:''},progress:Math.max(0,Math.min(t.duration,Number(state.progress)||0)),playing:false,lastKnown:true};}
- const api={norm,sameAlbum,sameArtist,findAlbum,trackIndex,merge,snapshot};if(typeof module==='object'&&module.exports)module.exports=api;else root.musicPlaybackContext=api;
+ // Transport must not control a similarly named release or stale player.
+ function activeSpotifyAlbum(target,state){
+  const item=state?.item
+  if(target?.type!=='album'||!target.album||!target.artist||state?.lastKnown||
+     !item?.uri?.startsWith('mac:com.spotify.client:'))return false
+  const key=v=>String(v||'').normalize('NFC').trim().toLowerCase().replace(/\s+/g,' ')
+  return key(target.album)===key(item.album)&&key(target.artist)===key(item.artist)
+ }
+ const api={activeSpotifyAlbum,norm,sameAlbum,sameArtist,findAlbum,trackIndex,merge,snapshot};if(typeof module==='object'&&module.exports)module.exports=api;else root.musicPlaybackContext=api;
 })(typeof window==='undefined'?globalThis:window);

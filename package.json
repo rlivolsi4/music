@@ -1,6 +1,6 @@
 {
   "name": "sonically",
-  "version": "1.4.37",
+  "version": "1.4.48",
   "description": "A structured way to understand and compare your music taste",
   "main": "main.cjs",
   "scripts": {

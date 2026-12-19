@@ -51,3 +51,4 @@ html[data-theme] body #settings-page :is(.settings-backups,.settings-library) bu
  #settings-page .settings-appearance h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  html[data-theme] body #settings-page #settings-skins{margin-top:0!important}
 }
+dialog.release-dialog #music-link-url{display:block;width:100%;margin:10px 0 16px;box-sizing:border-box}

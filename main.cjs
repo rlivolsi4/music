@@ -36,6 +36,32 @@ app.whenReady().then(()=>{
  const historyDb=new DatabaseSync(path.join(app.getPath('userData'),'spotify-history.sqlite'));
  const spotifyHistory=require('./spotify-history.cjs')(historyDb);
  if(edition.personal){
+ const direct=require('./direct-play.cjs')(historyDb);
+ const spotifyReturn=require('./spotify-return.cjs')({app,capture:direct.capture});
+ let playbackRequest=0;
+ app.on('before-quit',spotifyReturn.cancel);
+ ipcMain.handle('record-play',async(event,service,target)=>{
+  const request=++playbackRequest;
+  spotifyReturn.cancel();
+  const owner=BrowserWindow.fromWebContents(event.sender);
+  const foreground=service==='spotify'&&owner?.isFocused();
+  const status=await direct.play(service,target);
+  if(request===playbackRequest&&foreground&&status==='sent'&&!owner.isDestroyed()&&!owner.isFocused())spotifyReturn.watch(owner,target,true);
+  return status;
+ });
+ ipcMain.handle('record-search',async(event,target)=>{
+  const request=++playbackRequest;
+  spotifyReturn.cancel();
+  const owner=BrowserWindow.fromWebContents(event.sender);
+  const query={...target,url:''};
+  const result=await require('./music-links.cjs').open('spotify',query,{app,shell:require('electron').shell});
+  if(request===playbackRequest&&result.application)spotifyReturn.watch(owner,query);
+  return result;
+ });
+ ipcMain.handle('record-available',(_,items)=>direct.available(items));
+ ipcMain.handle('record-learning',(_,enabled)=>direct.setLearning(enabled));
+ ipcMain.handle('record-learn',(_,expected)=>direct.capture(expected).catch(()=>false));
+ ipcMain.handle('record-forget',()=>direct.clear());
  const macPlayback=require('./mac-playback.cjs')();ipcMain.handle('mac-playback-current',()=>macPlayback.current());ipcMain.handle('mac-playback-control',(_,action,value)=>macPlayback.control(action,value));ipcMain.handle('mac-playback-stop',()=>macPlayback.stop());app.on('before-quit',()=>macPlayback.stop());
 
  }
@@ -48,6 +74,7 @@ app.whenReady().then(()=>{
  ipcMain.handle('history-pick',async event=>{const result=await dialog.showOpenDialog({title:'Choose Spotify extended history',properties:['openFile','multiSelections'],filters:[{name:'Spotify history',extensions:['zip','json']}]});return result.canceled?null:transfer.stage(owner(event),result.filePaths);});
  ipcMain.handle('history-commit',async(event,token)=>{const result=await transfer.commit(owner(event),token,value=>{if(!event.sender?.isDestroyed?.())event.sender?.send?.('history-progress',value);});historySummaries.invalidate();return result;});
  const historySummaries=require('./history-summaries.cjs')({database:path.join(app.getPath('userData'),'spotify-history.sqlite')});app.on('before-quit',()=>historySummaries.dispose());
+ if(edition.personal)ipcMain.handle('record-review',(_,tracks)=>historySummaries.review(tracks));
  ipcMain.handle('history-summary',(_,year)=>historySummaries.summary(year));
  ipcMain.handle('history-import',async()=>{const result=await dialog.showOpenDialog({title:'Import Spotify listening history',properties:['openFile','multiSelections'],filters:[{name:'Spotify history',extensions:['zip','json']}]});if(result.canceled)return null;const imported=spotifyHistory.importFiles(result.filePaths);historySummaries.invalidate();return imported;});
  const automaticBackups=require('./automatic-backups.cjs')({db,directory:path.join(app.getPath('userData'),'backups','automatic'),DatabaseSync});
@@ -86,6 +113,14 @@ app.whenReady().then(()=>{
  ipcMain.handle('song-save',(_,x)=>{const result=saveSong(x);automaticBackups.changed();return result;});
  ipcMain.handle('song-remove',async(_,id)=>{const answer=await dialog.showMessageBox({message:'Remove this song from your collection?',buttons:['Cancel','Remove song'],defaultId:0,cancelId:0});if(answer.response===1){db.prepare('DELETE FROM songs WHERE id=?').run(Number(id));automaticBackups.changed();return true;}return false;});
  const provider=require('./catalog.cjs');
+ const linkStore=require('./link-store.cjs')
+ const destinations=linkStore.create(path.join(app.getPath('userData'),'album-links.sqlite'))
+ ipcMain.handle('saved-destinations',()=>destinations.rows())
+ ipcMain.handle('catalog-links',async(_,t)=>{
+  const urls=await provider.resolveLinks(t)
+  if(Object.keys(urls).length)destinations.save(linkStore.key(t),urls)
+  return urls
+ })
  ipcMain.handle('catalog-search',(_,q)=>provider.search(q));
  ipcMain.handle('catalog-details',(_,id)=>provider.details(id));
  ipcMain.handle('spotify-open',async(_,query)=>{if(typeof query!=='string'||!query.trim()||query.length>1000)throw Error('Enter an album and artist.');const link=/^https:\/\/open\.spotify\.com\/album\/[A-Za-z0-9]+$/.test(query.trim())?query.trim():'https://open.spotify.com/search/'+encodeURIComponent(query.trim());await require('electron').shell.openExternal(link);return true;});
@@ -100,7 +135,10 @@ app.whenReady().then(()=>{
   fs.mkdirSync(path.join(app.getPath('userData'),'backups'),{recursive:true});fs.writeFileSync(path.join(app.getPath('userData'),'backups','before-sync-'+Date.now()+'.json'),JSON.stringify(backup));
   try{for(const row of todo){if(cancelSync){syncState.cancelled=true;break;}const x=JSON.parse(row.data);syncState.current=x.album;persistSync();
    try{const results=await provider.search({album:x.album,artist:x.artist});const match=provider.bestMatch(results,x.album,x.artist,x.year);if(!match){syncState.review.push({id:Number(row.id),album:x.album,reason:results.length?'Choose the right album edition':'No match found'});continue;}
-    const metadata=await provider.details(match.id);const fresh=db.prepare('SELECT data FROM albums WHERE id=? AND id NOT IN (SELECT album_id FROM album_trash)').get(row.id);if(!fresh)continue;const current=JSON.parse(fresh.data);if(current.album!==x.album||current.artist!==x.artist){syncState.review.push({id:Number(row.id),album:current.album,reason:'Album changed during sync'});continue;}
+    const metadata=await provider.details(match.id);const fresh=db.prepare('SELECT data FROM albums WHERE id=? AND id NOT IN (SELECT album_id FROM album_trash)').get(row.id);if(!fresh)continue;const current=JSON.parse(fresh.data);if(current.album!==x.album||current.artist!==x.artist||current.year!==x.year){syncState.review.push({id:Number(row.id),album:current.album,reason:'Album changed during sync'});continue;}
+    if(!provider.confirms(match,metadata)||!provider.compatible(current,metadata)){
+     syncState.review.push({id:Number(row.id),album:current.album,reason:'Check edition and track order'});continue;
+    }
     let changed=false;if(!current.tracks?.length&&metadata.tracks.length){current.tracks=metadata.tracks;current.catalogAlbumId=metadata.id;current.catalogUrl=metadata.catalogUrl;current.catalogSource=metadata.source;changed=true;}
     if(!current.coverData&&metadata.coverData){current.coverData=metadata.coverData;current.coverOrigin='catalog';if(!current.catalogUrl)current.catalogUrl=metadata.catalogUrl;changed=true;}
     if(changed){db.prepare('UPDATE albums SET data=? WHERE id=?').run(JSON.stringify(current),row.id);automaticBackups.changed();syncState.updated++;}if(!metadata.coverData&&!current.coverData)syncState.review.push({id:Number(row.id),album:x.album,reason:'Cover unavailable; tracks were kept'});

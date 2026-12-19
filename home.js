@@ -8,10 +8,6 @@
   $('#search').dispatchEvent(new Event('input',{bubbles:true}));
   $('#search').focus();
  };
- document.addEventListener('musicbook-service-change',()=>{const b=$('#home-service');if(b){b.textContent=serviceLabel();b.classList.toggle('direct-play',window.musicServices.useControls())}});
- function serviceLabel(){
-  return window.musicServices.useControls()?'Play album':window.musicServices.label()+' ↗';
- }
  function placeButton(album,action,label){
   const b=el('button','home-text-action',label);
   b.type='button';
@@ -35,11 +31,28 @@
  function render(){if($('#home-page').hidden)return;const current=albums.find(a=>a.id===listeningState.current),live=current&&window.musicPlaybackContext.sameAlbum(current,state.item)?state.item:null,album=current,item=album;
  const root=$('#home-now');document.body.classList.toggle('home-showing-record',!!live);
  root.hidden=false;root.replaceChildren();
+ $('#home-page .home-queue').hidden=albums.length<2&&!listeningState.next.length;
+ $('#home-added').closest('.home-record-section').hidden=!albums.length;
  root.classList.toggle('empty-deck',!current);
  if(!current){
   const copy=el('div','home-now-copy'),pick=el('button','primary',albums.length?'Choose an album':'Add your first album');
   pick.type='button';pick.onclick=()=>albums.length?showPage('albums'):open();
   copy.append(el('div','eyebrow','Turntable'),el('h2','','Pick a record'),pick);
+  if(!albums.length){
+   const source=$('#music-service'),label=el('label','first-service','Listen with');
+   const select=el('select','');
+   for(const option of source.options)select.add(new Option(option.text,option.value));
+   select.value=source.value;
+   select.onchange=()=>{source.value=select.value;source.dispatchEvent(new Event('change',{bubbles:true}));describe()};
+   const hint=el('p','first-service-hint');hint.id='first-service-hint';hint.setAttribute('role','status');
+   select.setAttribute('aria-describedby',hint.id);
+   function describe(){
+    hint.textContent=select.value==='spotify'&&window.musicServices.direct()?'Choose a record, then press Play album. If you see Find in Spotify, start the album there and Sonically will bring you back.':
+    select.value==='apple'&&window.sonicallyMacPlayback?'Songs in your Music library can play directly. Other selections open Apple Music.':
+    'Open a saved link or search in '+select.selectedOptions[0].text+'.';
+   }
+   describe();label.append(select);copy.insertBefore(label,pick);copy.insertBefore(hint,pick);
+  }
   const record=el('button','empty-vinyl');
   record.type='button';
   record.setAttribute('aria-label',pick.textContent);
@@ -56,13 +69,15 @@
   segment.title=t.title;
   if(t.duration>0)segment.style.flexGrow=String(Math.max(0.4,Math.min(3,t.duration/210000)));
   segments.append(segment);
- }progress.append(segments,el('span','album-progress-label'));copy.append(progress);progress.hidden=!live;const primary=el('button','primary',serviceLabel());primary.classList.toggle('direct-play',window.musicServices.useControls());
+ }progress.append(segments,el('span','album-progress-label'));copy.append(progress);progress.hidden=!live;const primary=el('button','primary','');
  primary.type='button';primary.id='home-service';
- primary.onclick=()=>window.musicSpotify.play({type:'album',albumId:album.id,album:album.album,artist:album.artist});
+ const destination={type:'album',albumId:album.id,album:album.album,artist:album.artist};
+ window.musicServices.bind(primary,destination);
+ primary.onclick=()=>window.musicSpotify.play(destination);
  const actions=el('div','deck-actions');
  const queueButton=el('button','home-text-action queue-view','Queue');
  queueButton.type='button';queueButton.onclick=()=>listeningState.next.length?showQueue():showPage('albums');
- if(!listeningState.next.length){queueButton.textContent='Add to queue';queueButton.title='Choose another album from Cabinet'}
+ if(!listeningState.next.length){queueButton.hidden=albums.length===1;queueButton.textContent='Add to queue';queueButton.title='Choose another album from Cabinet'}
  const more=el('details','deck-more'),toggle=el('summary','','•••');
  toggle.setAttribute('aria-label','Turntable options');
  more.append(toggle,placeButton(album,'clear','Clear turntable'));
@@ -73,14 +88,19 @@
  const links=el('div','home-links'),details=el('button','home-text-action','Album notes');
  details.type='button';details.onclick=()=>open(album);links.append(details,room);
  copy.append(actions,links);
+ if(albums.length===1&&window.musicServices.direct()){
+  const hint=el('p','first-service-hint','Press Play on the album in Spotify. Keep Spotify in front until the music starts.');
+  hint.id='first-play-help';copy.append(hint)
+ }
  layout.append(art,copy);root.append(layout);}paintPlayback();
   const queue=$('#home-queue-list'),queueScroll=queue.scrollTop;queue.replaceChildren();const next=listeningState.next.map(id=>albums.find(a=>a.id===id)).filter(Boolean);for(const [i,a]of next.entries()){const row=el('div','home-queue-row');row.dataset.contextAlbum=a.id;const b=el('button','home-queue-record');b.type='button';b.append(el('span','home-queue-number',String(i+1).padStart(2,'0')),cover(a));const copy=el('span','home-queue-copy');copy.append(el('strong','',a.album),el('small','',a.artist));b.append(copy);b.onclick=()=>{if(queueSheet.open)queueSheet.close();open(a)};row.append(b);const actions=el('div','home-queue-actions');function action(symbol,label,command,disabled=false){const button=el('button','',symbol);button.type='button';button.disabled=disabled;button.title=label;button.setAttribute('aria-label',label);button.onclick=async()=>{button.disabled=true;try{await changeListening(a.id,command);}catch(e){toast(e.message);button.disabled=false;}};actions.append(button);}const play=el('button','','▶');
-  play.title='Play '+a.album;play.setAttribute('aria-label',play.title);
-  play.onclick=()=>window.musicSpotify.play({type:'album',albumId:a.id,album:a.album,artist:a.artist});
+  const queued={type:'album',albumId:a.id,album:a.album,artist:a.artist};
+  window.musicServices.bind(play,queued,'icon');
+  play.onclick=()=>window.musicSpotify.play(queued);
   const more=el('button','queue-more','•••');more.setAttribute('aria-label','Manage '+a.album+' in queue');
   more.onclick=()=>{showQueue();row.scrollIntoView({block:'nearest'});actions.children[2].focus()};
   actions.append(play,more);
-  action('◎','Put '+a.album+' on the turntable','current');action('↑','Move '+a.album+' up','up',i===0);action('↓','Move '+a.album+' down','down',i===next.length-1);action('×','Remove '+a.album+' from queue','clear');row.append(actions);window.turntableRoom.enableDrag(row,a);queue.append(row);}if(!next.length){const b=el('button','home-text-action','Choose from Cabinet');b.type='button';b.onclick=()=>showPage('albums');queue.append(b);}
+  action('◎','Put '+a.album+' on the turntable','current');action('↑','Move '+a.album+' up','up',i===0);action('↓','Move '+a.album+' down','down',i===next.length-1);action('×','Remove '+a.album+' from queue','clear');row.append(actions);window.turntableRoom.enableDrag(row,a);queue.append(row);}if(!next.length&&albums.length>(current?1:0)){const b=el('button','home-text-action','Choose from Cabinet');b.type='button';b.onclick=()=>showPage('albums');queue.append(b);}
   queue.scrollTop=queueScroll;queue.tabIndex=next.length>3?0:-1;queue.setAttribute('role','region');queue.setAttribute('aria-label','Up Next queue');let count=$('#home-queue-count');
   if(!count){
    count=el('button','home-text-action');count.id='home-queue-count';count.type='button';
@@ -95,7 +115,7 @@
   renderDraw();
   const added=albums.filter(a=>albums.length<=6||a.id!==album?.id).sort((a,b)=>b.id-a.id).slice(0,6);$('#home-added').replaceChildren(...added.map(albumCard));if(!added.length)$('#home-added').append(el('p','home-quiet','Your collection starts with one record.'));
  }
- function renderDraw(){const section=$('#home-draw-section'),root=$('#home-draw');section.hidden=!albums.length;root.replaceChildren();const album=albums.find(a=>a.id===drawnId)||albums[Math.floor(Math.random()*albums.length)];if(!album)return;drawnId=album.id;const art=albumCard(album);art.classList.add('home-draw-art');const copy=el('div','home-draw-copy');copy.append(el('span','signal-index','CABINET / '+String(album.id).padStart(3,'0')),el('h3','',album.album),el('p','home-artist',album.artist));const rating=window.musicRatingModel.albumScore(album);copy.append(el('span','home-draw-rating',rating==null?'Unrated':rating.toFixed(2)+' / 10'));const review=window.musicReviewFormat.plainText(album.notes,album.notesFormat);copy.append(el('blockquote','home-draw-review',review||''));const openButton=el('button','home-text-action','Open album ↗');openButton.type='button';openButton.onclick=()=>open(album);const actions=el('div','home-draw-actions');actions.append(openButton);
+ function renderDraw(){const section=$('#home-draw-section'),root=$('#home-draw');section.hidden=albums.length<2;root.replaceChildren();if(section.hidden)return;const album=albums.find(a=>a.id===drawnId)||albums[Math.floor(Math.random()*albums.length)];if(!album)return;drawnId=album.id;const art=albumCard(album);art.classList.add('home-draw-art');const copy=el('div','home-draw-copy');copy.append(el('span','signal-index','CABINET / '+String(album.id).padStart(3,'0')),el('h3','',album.album),el('p','home-artist',album.artist));const rating=window.musicRatingModel.albumScore(album);copy.append(el('span','home-draw-rating',rating==null?'Unrated':rating.toFixed(2)+' / 10'));const review=window.musicReviewFormat.plainText(album.notes,album.notesFormat);copy.append(el('blockquote','home-draw-review',review||''));const openButton=el('button','home-text-action','Open album ↗');openButton.type='button';openButton.onclick=()=>open(album);const actions=el('div','home-draw-actions');actions.append(openButton);
  if(album.id!==listeningState.current){
   actions.append(placeButton(album,'current','Put on Turntable'));
   if(!listeningState.next.includes(album.id))actions.append(placeButton(album,'next','＋ Queue'));
