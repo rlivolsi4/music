@@ -1,9 +1,13 @@
 // Layout preferences stay on this Mac; library data is untouched.
 (()=>{
  const aside=document.querySelector('aside');aside.id='musicbook-sidebar';
- const brand=aside.querySelector('.brand');const logo=document.createElement('span');logo.className='signal-logo';logo.setAttribute('aria-hidden','true');const image=document.createElement('img');image.src='assets/musicbook-icon.png';image.alt='';logo.append(image);brand.prepend(logo);
- const names={home:['Home','⌂'],albums:['Record cabinet','◉'],songs:['Songs','♫'],history:['Listening History','◷'],settings:['Settings','⚙']};
- const wordmark=document.createElement('span');wordmark.className='brand-wordmark';for(const node of [...brand.childNodes])if(node!==logo)wordmark.append(node);brand.append(wordmark);
+ const toggle=document.createElement('button');
+ toggle.type='button';toggle.id='sidebar-toggle';
+ toggle.setAttribute('aria-controls','musicbook-sidebar');
+ toggle.setAttribute('aria-label','Toggle sidebar');
+ toggle.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4V20"/></svg>';
+ aside.querySelector('.brand').replaceWith(toggle);
+ const names={home:['Home','⌂'],albums:['Record cabinet','◉'],songs:['Songs','♫'],history:['History','◷'],settings:['Settings','⚙']};
  Object.entries(names).forEach(([id,[label,icon]],i)=>{const b=document.querySelector('#nav-'+id);b.replaceChildren();b.setAttribute('aria-label',label);b.title=label;const dot=document.createElement('span');dot.className='nav-symbol';dot.textContent=icon;dot.setAttribute('aria-hidden','true');const text=document.createElement('span');text.className='nav-label';text.textContent=label;const index=document.createElement('span');index.className='nav-index';index.textContent=String(i+1).padStart(2,'0');index.setAttribute('aria-hidden','true');b.append(dot,text,index);});
 
  const paths={home:'M3 9.5 10 3l7 6.5M5 8v9h10V8M8 17v-5h4v5',albums:'M4 3h12v14H4zM7 3v14M10 7h3M10 10h3',songs:'M8 14V5l8-2v9M8 8l8-2M8 14a2.5 2.5 0 1 1-2.5-2.5H8M16 12a2.5 2.5 0 1 1-2.5-2.5H16',history:'M3 10a7 7 0 1 0 2-5M3 3v5h5M10 6v5l3 2',settings:'M8 3h4l.7 2 1.8 1 2.1-.4 2 3.4-1.4 1.6v2l1.4 1.6-2 3.4-2.1-.4-1.8 1-.7 2H8l-.7-2-1.8-1-2.1.4-2-3.4L2.8 12v-2L1.4 8.4l2-3.4 2.1.4 1.8-1L8 3zM13 11a3 3 0 1 1-6 0 3 3 0 0 1 6 0'};
@@ -18,7 +22,7 @@
  name.onchange=()=>{if(!validProfileName())return;profile.name=name.value.trim();saveProfile();};avatar.onclick=()=>{showPage('settings');window.showPreference?.('Profile');card.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});name.focus({preventScroll:true});};document.querySelector('#profile-photo-choose').onclick=()=>file.click();document.querySelector('#profile-photo-remove').onclick=()=>{profile.photo='';file.value='';saveProfile();};
  file.onchange=async()=>{const chosen=file.files[0];if(!chosen)return;if(!['image/jpeg','image/png','image/webp'].includes(chosen.type)||chosen.size>5*1024*1024){status.textContent='Choose a PNG, JPEG, or WebP under 5 MB.';file.value='';return;}try{const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Image read failed'));reader.readAsDataURL(chosen);});const image=new Image();image.src=source;await image.decode();const canvas=document.createElement('canvas');canvas.width=canvas.height=224;const ctx=canvas.getContext('2d'),side=Math.min(image.width,image.height);ctx.fillStyle='#f5f2ec';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,(image.width-side)/2,(image.height-side)/2,side,side,0,0,canvas.width,canvas.height);profile.photo=canvas.toDataURL('image/jpeg',.85);saveProfile();}catch{status.textContent='Couldn’t open that image. Try another photo.';}finally{file.value='';}};paintProfile();
  document.addEventListener('sonically-profile-saved',()=>{try{const saved=JSON.parse(localStorage.getItem('musicbook.profile')||'{}');profile.name=saved.name||'';profile.photo=saved.photo||'';name.value=profile.name;paintProfile();}catch{}});
- // Keep the compact rail fixed. Reveal names on hover and keyboard focus.
+ // Reveal names on hover and keyboard focus.
  const tip=document.createElement('div');
  tip.className='rail-hint';tip.setAttribute('aria-hidden','true');tip.hidden=true;document.body.append(tip);
  const firstHoverDelay=240,skipDelay=450;
@@ -31,6 +35,7 @@
   tip.hidden=true;owner=null;
  }
  function showHint(button,immediate){
+  if(button!==toggle&&document.documentElement.dataset.sidebar==='expanded')return;
   clearTimeout(timer);owner=button;
   function reveal(){
    const r=button.getBoundingClientRect();

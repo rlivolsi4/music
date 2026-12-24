@@ -112,6 +112,7 @@
   count.textContent='View queue';count.onclick=showQueue;
 
 
+  window.refreshHomeAtmosphere?.();
   renderDraw();
   const added=albums.filter(a=>albums.length<=6||a.id!==album?.id).sort((a,b)=>b.id-a.id).slice(0,6);$('#home-added').replaceChildren(...added.map(albumCard));if(!added.length)$('#home-added').append(el('p','home-quiet','Your collection starts with one record.'));
  }

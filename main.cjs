@@ -110,6 +110,31 @@ app.whenReady().then(()=>{
   if(x.id)db.prepare('UPDATE songs SET data=? WHERE id=?').run(JSON.stringify(data),Number(x.id));else db.prepare('INSERT INTO songs(data) VALUES (?)').run(JSON.stringify(data));return true;
  }
  ipcMain.handle('songs-list',()=>db.prepare('SELECT * FROM songs').all().map(r=>({...JSON.parse(r.data),id:Number(r.id)})));
+ ipcMain.handle('songs-reorder',(_,entries)=>{
+  const allowed=t=>t==='alltime'||t==='honorable';
+  if(!Array.isArray(entries))throw Error('Invalid order.');
+  db.exec('BEGIN IMMEDIATE');
+  let result;
+  try{
+   const rows=db.prepare('SELECT id,data FROM songs').all().map(({id,data})=>({id:Number(id),data:JSON.parse(data)}));
+   const current=new Map(rows.filter(r=>allowed(r.data.tier)).map(r=>[r.id,r.data]));
+   const write=db.prepare('UPDATE songs SET data=? WHERE id=?');
+   for(const e of entries){
+    const s=current.get(e.id);
+    if(!s||s.tier!==e.beforeTier||(s.rank??null)!==e.beforeRank||s.title!==e.title||s.artist!==e.artist)
+     throw Error('Songs changed while you were ranking. Reopen Rank songs to use the latest list.');
+    if(!allowed(e.tier)||!(e.rank===null||Number.isSafeInteger(e.rank)&&e.rank>0))throw Error('Invalid song position.');
+    if(s.tier!==e.tier||(s.rank??null)!==e.rank){
+     s.tier=e.tier;s.rank=e.rank;write.run(JSON.stringify(s),e.id);
+    }
+    current.delete(e.id);
+   }
+   if(current.size)throw Error('Your collection changed. Reopen Rank songs to try again.');
+   result=rows.map(({id,data})=>({...data,id}));
+   db.exec('COMMIT');
+  }catch(error){db.exec('ROLLBACK');throw error}
+  automaticBackups.changed();return result;
+ });
  ipcMain.handle('song-save',(_,x)=>{const result=saveSong(x);automaticBackups.changed();return result;});
  ipcMain.handle('song-remove',async(_,id)=>{const answer=await dialog.showMessageBox({message:'Remove this song from your collection?',buttons:['Cancel','Remove song'],defaultId:0,cancelId:0});if(answer.response===1){db.prepare('DELETE FROM songs WHERE id=?').run(Number(id));automaticBackups.changed();return true;}return false;});
  const provider=require('./catalog.cjs');

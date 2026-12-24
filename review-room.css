@@ -42,7 +42,7 @@
 
 /* Immersive editorial room. Surfaces inherit the selected light or dark theme. */
 #listening-view.manual-review-room::before{opacity:.12;filter:blur(100px) saturate(.65)}
-#listening-view.manual-review-room::after{background:radial-gradient(circle at 1px 1px,color-mix(in oklch,var(--theme-text) 10%,transparent) .65px,transparent .85px);background-size:17px 17px;opacity:.55}
+#listening-view.manual-review-room::after{content:none}
 #listening-view.manual-review-room>.room-header{padding:24px clamp(28px,6vw,90px) 18px}
 #listening-view.manual-review-room .room-header>.eyebrow{justify-self:start;border:1px solid var(--theme-rule);border-radius:30px;background:var(--theme-panel);padding:9px 16px;font-size:9px;letter-spacing:1.2px;box-shadow:0 2px 6px #00000006}
 #listening-view.manual-review-room .listening-layout{width:min(100%,1550px);grid-template-columns:minmax(230px,.85fr) minmax(0,1.3fr);gap:clamp(35px,7vw,110px);padding:clamp(18px,4vh,56px) clamp(32px,6vw,90px) 24px}

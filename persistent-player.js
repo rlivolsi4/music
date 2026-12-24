@@ -1,6 +1,23 @@
 // One interactive dock, anchored to the window rather than the sidebar.
 (()=>{
  const player=document.querySelector('#spotify-player');if(!player)return;
+ // Capture before focused buttons scroll the page or activate a different action.
+ window.addEventListener('keydown',event=>{
+  if(event.defaultPrevented||event.isComposing||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+  if(event.key==='Escape'){
+   const menu=event.target.closest?.('.spotify-more[open],.player-more[open]');
+   if(menu){event.preventDefault();menu.open=false;menu.querySelector('summary').focus()}
+   return;
+  }
+  if(event.code!=='Space'&&event.key!==' ')return;
+  const target=event.target;
+  if(target.isContentEditable||target.closest?.('textarea,select,[role="textbox"],input:not([type="range"]):not([type="button"]):not([type="submit"])'))return;
+  const toggle=document.getElementById('spotify-toggle');
+  if(!toggle||toggle.disabled||player.hidden||document.getElementById('space-playback')?.checked===false)return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(!event.repeat)toggle.click();
+ },true);
  const home=document.createComment('Player dock home');player.before(home);player.classList.add('anchored-glass');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)'),transparent=matchMedia('(prefers-reduced-transparency: reduce)');
  let stack=[],animation=null,partAnimations=[],last=null,scheduled=0,measuredHeight=0;
@@ -37,7 +54,8 @@
  }
  control(minimize,'dock-minimize','Minimize player');
  control(restore,'dock-restore','Expand player');
- minimize.textContent='−';
+ window.musicPlayerIcons.set(player.querySelector('.player-more > summary'),'more');
+ window.musicPlayerIcons.set(minimize,'minimize');
  player.querySelector('.player-utilities').append(minimize);
  player.append(restore);
  const range=player.querySelector('#spotify-progress');

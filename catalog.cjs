@@ -4,7 +4,7 @@ const normalize=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,''
 const artistMatches=(a,b)=>normalize(a)===normalize(b)||normalize(String(a).split(/\s+(?:and|with|feat\.?|featuring)\s+|\s*[&,]\s*/i)[0])===normalize(String(b).split(/\s+(?:and|with|feat\.?|featuring)\s+|\s*[&,]\s*/i)[0]);
 const {bestMatch,confirms,compatible}=require('./edition-match.js');
 const flights=new Map();
-async function json(url,service){const key=String(url);if(cache.has(key))return cache.get(key);if(flights.has(key))return flights.get(key);const deadline=Date.now()+11500;const run=(async()=>{for(let attempt=0;attempt<2;attempt++){const wait=Math.max(0,(service==='mb'?1200:3100)-(Date.now()-last[service]));if(wait>6500||Date.now()+wait>=deadline)throw Error('Catalog is busy. Try this search again in a moment.');last[service]=Date.now()+wait;await sleep(wait);const r=await fetch(url,{headers:{'User-Agent':'Sonically/1.3.0 (https://github.com/rlivolsi4/music)'},signal:AbortSignal.timeout(Math.max(1,Math.min(6500,deadline-Date.now())))});if((r.status===503||r.status===502)&&attempt===0)continue;if(!r.ok)throw Error('Catalog request failed ('+r.status+'). Try again later.');const data=await r.json();if(cache.size>=100)cache.delete(cache.keys().next().value);cache.set(key,data);return data;}})();flights.set(key,run);try{return await run;}finally{flights.delete(key);}}
+async function json(url,service){const key=String(url);if(cache.has(key))return cache.get(key);if(flights.has(key))return flights.get(key);const deadline=Date.now()+11500;const run=(async()=>{for(let attempt=0;attempt<2;attempt++){const wait=Math.max(0,(service==='mb'?1200:3100)-(Date.now()-last[service]));if(wait>6500||Date.now()+wait>=deadline)throw Error('Catalog is busy. Try this search again in a moment.');last[service]=Date.now()+wait;await sleep(wait);let r;try{r=await fetch(url,{headers:{'User-Agent':'Sonically/1.3.0 (https://github.com/rlivolsi4/music)'},signal:AbortSignal.timeout(Math.max(1,Math.min(6500,deadline-Date.now())))});}catch(error){if(service==='mb'&&attempt===0&&error.name==='TimeoutError'&&Date.now()+1200<deadline)continue;throw error;}if((r.status===503||r.status===502)&&attempt===0){if(service==='mb')await sleep(1600);continue};if(!r.ok)throw Error('Catalog request failed ('+r.status+'). Try again later.');const data=await r.json();if(cache.size>=100)cache.delete(cache.keys().next().value);cache.set(key,data);return data;}})();flights.set(key,run);try{return await run;}finally{flights.delete(key);}}
 async function apple(endpoint,params){const url=new URL('https://itunes.apple.com/'+endpoint);for(const[k,v]of Object.entries(params))url.searchParams.set(k,v);return (await json(url,'apple')).results||[];}
 async function mb(endpoint,params={}){const url=new URL('https://musicbrainz.org/ws/2/'+endpoint);url.searchParams.set('fmt','json');for(const[k,v]of Object.entries(params))url.searchParams.set(k,v);return json(url,'mb');}
 const artistName=x=>(x['artist-credit']||[]).map(a=>typeof a==='string'?a:(a.name||a.artist?.name||'')+(a.joinphrase||'')).join('');
@@ -22,14 +22,94 @@ async function editions(group){
    edition:[r.country,format,r.disambiguation,r.barcode].filter(Boolean).join(' · '),source:'MusicBrainz'}]
  })
 }
-async function search(query){if(query?.group)return editions(query.group);const album=typeof query==='object'?String(query.album||''):'',artist=typeof query==='object'?String(query.artist||''):'';const term=typeof query==='string'?query:album+' '+artist;if(!term.trim())throw Error('Enter an album and artist.');let results=[];let failed=false;
-try{results=(await apple('search',{term:term.slice(0,250),entity:'album',media:'music',limit:'50',country:'US',explicit:'Yes'})).map(x=>({id:x.collectionId,album:x.collectionName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),count:x.trackCount,edition:({explicit:'Explicit',cleaned:'Clean'})[x.collectionExplicitness],kind:/ - (Single|EP)$/i.test(x.collectionName)?'Single':'Album',source:'Apple'}));}catch(e){failed=true;}
-// Use the broader community catalog when the store has no exact album/artist match.
-if(!album||!bestMatch(results,album,artist,'')){try{const q=album?'releasegroup:"'+quote(album)+'" AND artist:"'+quote(artist.replace(/^the\s+/i,''))+'"':quote(term);const data=await mb('release-group/',{query:q,limit:'12'});const fallback=(data['release-groups']||[]).filter(x=>!x['secondary-types']?.includes('Live')).map(x=>({id:'mb:'+x.id,album:x.title,artist:artistName(x),year:(x['first-release-date']||'').slice(0,4),edition:'View editions →',kind:x['primary-type']||'',source:'MusicBrainz'}));results=[...fallback,...results];}catch(e){if(failed)throw e;}}
-// A mistyped album title can hide every exact result. Offer the artist's albums too.
-if(album&&artist&&!results.some(r=>normalize(r.album)===normalize(album)&&normalize(r.artist)===normalize(artist))){try{const more=await apple('search',{term:artist,entity:'album',media:'music',limit:'100',country:'US',explicit:'Yes'});const ids=new Set(results.map(r=>String(r.id)));for(const x of more){if(normalize(x.artistName)!==normalize(artist)||ids.has(String(x.collectionId)))continue;ids.add(String(x.collectionId));results.push({id:x.collectionId,album:x.collectionName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),count:x.trackCount,edition:({explicit:'Explicit',cleaned:'Clean'})[x.collectionExplicitness],kind:/ - (Single|EP)$/i.test(x.collectionName)?'Single':'Album',source:'Apple'});}}catch{}}
-const words=s=>new Set(String(s).toLowerCase().match(/[a-z0-9]+/g)||[]),wanted=words(album);const overlap=r=>[...words(r.album)].filter(w=>wanted.has(w)&&w.length>2).length;
-return results.sort((a,b)=>{const weight=r=>(artistMatches(r.artist,artist)?4:0)+(normalize(r.album)===normalize(album)?8:0)+(r.kind==='Album'?6:0);return weight(b)-weight(a)||overlap(b)-overlap(a);});}
+async function storeAlbums(term,limit='50'){
+ const rows=await apple('search',{term:term.slice(0,250),entity:'album',media:'music',limit,country:'US',explicit:'Yes'})
+ return rows.map(x=>({id:x.collectionId,album:x.collectionName,artist:x.artistName,year:(x.releaseDate||'').slice(0,4),count:x.trackCount,edition:({explicit:'Explicit',cleaned:'Clean'})[x.collectionExplicitness],kind:/ - (Single|EP)$/i.test(x.collectionName)?'Single':'Album',source:'Apple'}))
+}
+
+// Suggestions can use alternate credits. Only edition-match.js can approve automatic imports.
+function creditHint(group,artist){
+ const key=normalize(artist)
+ if(!key)return false
+ return (group['artist-credit']||[]).some(c=>{
+  const a=c.artist
+  if(!a)return false
+  const names=[c.name,a.name,...(a.aliases||[]).map(x=>x.name)]
+  if(names.some(name=>normalize(name)===key))return true
+  const words=(a.disambiguation||'').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]
+  return key.length>=4&&words.some((_,i)=>[1,2,3,4].some(n=>normalize(words.slice(i,i+n).join(' '))===key))
+ })
+}
+async function groups(query,artist){
+ const data=await mb('release-group/',{query,limit:'12'})
+ return (data['release-groups']||[]).map(x=>({id:'mb:'+x.id,album:x.title,artist:artistName(x),year:(x['first-release-date']||'').slice(0,4),edition:'View editions →',kind:x['primary-type']||'',source:'MusicBrainz',related:creditHint(x,artist)}))
+}
+function near(a,b){
+ if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false
+ let i=0
+ while(i<a.length&&a[i]===b[i])i++
+ if(a.length!==b.length)return a.slice(i+Number(a.length>b.length))===b.slice(i+Number(b.length>a.length))
+ return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2))
+}
+async function search(query){
+ if(query?.group)return editions(query.group)
+ const album=String(query?.album||'').trim(),artist=String(query?.artist||'').trim()
+ const term=typeof query==='string'?query:[album,artist].filter(Boolean).join(' ')
+ if(!term.trim())throw Error('Enter an album title.')
+ const title=normalize(album),credit=normalize(artist)
+ const found=new Map()
+ let successes=0,failure
+ // Keep partial results inside the editor's 15-second deadline.
+ const until=Date.now()+13500
+ async function collect(load){
+  const remaining=until-Date.now()
+  if(remaining<=0)return
+  let timer
+  try{
+   const rows=await Promise.race([load(),new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error('Catalog lookup timed out.')),remaining)
+   })])
+   for(const r of rows)found.set(String(r.id),r)
+   successes++
+  }catch(e){failure=e}finally{clearTimeout(timer)}
+ }
+ const rows=()=>Array.from(found.values())
+ const match=r=>normalize(r.album)===title&&(!credit||normalize(r.artist)===credit||r.related)
+ await collect(()=>storeAlbums(term))
+ if(!album||!bestMatch(rows(),album,artist,'')){
+  const exact='releasegroup:"'+quote(album)+'"'
+  // Avoid making the artist a mandatory constraint on the title search.
+  await collect(()=>groups(album?exact:quote(term),artist))
+  if(album&&!rows().some(match)){
+   const tokens=album.match(/[\p{L}\p{N}]+/gu)||[]
+   const words=tokens.slice(0,12)
+   const byArtist=artist?exact+' AND artist:"'+quote(artist)+'"':null
+   const typo=words.some(t=>t.length>=5)?words.map(t=>'releasegroup:'+(t.length>=5?t.toLowerCase()+'~1':'"'+t+'"')).join(' AND '):null
+   const extra=rows().some(r=>normalize(r.album)===title)?byArtist:typo||byArtist
+   const more=[]
+   if(extra&&extra!==exact)more.push(collect(()=>groups(extra,artist)))
+   if(artist&&!rows().some(r=>normalize(r.album)===title))more.push(collect(()=>storeAlbums(album)))
+   await Promise.all(more)
+   if(artist&&!rows().some(r=>match(r)||near(title,normalize(r.album)))){
+    await collect(()=>storeAlbums(artist,'100').then(list=>list.filter(r=>normalize(r.artist)===credit)))
+   }
+  }
+ }
+ if(!successes||(!found.size&&failure))throw failure
+ const wanted=new Set(album.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[])
+ function rank(r){
+  const name=normalize(r.album),who=normalize(r.artist)
+  const words=new Set(r.album.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu)||[])
+  const overlap=[...words].filter(w=>wanted.has(w)).length
+  return (title&&name===title?100:near(title,name)?60:title.length>=4&&name.includes(title)?35:Math.min(25,overlap*5))+
+   (credit&&who===credit?18:r.related?16:credit&&artistMatches(r.artist,artist)?12:near(who,credit)?8:0)+
+   (r.kind==='Album'?6:0)
+ }
+ const sorted=rows().map(r=>[r,rank(r)]).sort((a,b)=>b[1]-a[1]).map(([r])=>r)
+ if(failure&&sorted.length&&!sorted.some(match))sorted[0].partial=true
+ return sorted
+}
+
 async function imageData(url,archive=false){const deadline=Date.now()+4000;let current=new URL(url);for(let hop=0;hop<6;hop++){const allowed=current.protocol==='https:'&&(archive?/(^|\.)(coverartarchive\.org|archive\.org)$/.test(current.hostname):/(^|\.)mzstatic\.com$/.test(current.hostname));if(!allowed)throw Error('Unsupported cover source.');const r=await fetch(current,{signal:AbortSignal.timeout(Math.max(1,deadline-Date.now())),redirect:'manual'});if([301,302,303,307,308].includes(r.status)){current=new URL(r.headers.get('location'),current);if(current.protocol==='http:')current.protocol='https:';continue;}if(!r.ok)throw Error('Cover unavailable.');const type=(r.headers.get('content-type')||'').split(';')[0];if(!['image/jpeg','image/png','image/webp'].includes(type))throw Error('Unsupported image format.');let size=0;const chunks=[];for await(const chunk of r.body){size+=chunk.length;if(size>6*1024*1024)throw Error('Cover too large.');chunks.push(Buffer.from(chunk));}return 'data:'+type+';base64,'+Buffer.concat(chunks).toString('base64');}throw Error('Too many cover redirects.');}
 const detailsCache=new Map();
 async function details(id){if(detailsCache.has(String(id)))return detailsCache.get(String(id));let data;
@@ -169,3 +249,4 @@ async function resolveLinks(t,lookup=mb){
  return links
 }
 module.exports.resolveLinks=resolveLinks
+

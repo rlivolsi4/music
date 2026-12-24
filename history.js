@@ -6,7 +6,7 @@
  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
  function albumMatch(row){return albums.find(a=>norm(a.album)===norm(row.album)&&norm(a.artist)===norm(row.artist));}
  function ranking(title,rows,kind,byPlays=false){const section=el('section','history-ranking'),head=el('div','history-section-heading');head.append(el('h2','',title),el('span','',byPlays?'Plays':'Listening time'));section.append(head);if(!rows.length)section.append(el('p','history-empty','No listening in this period.'));for(const [i,r] of rows.entries()){const match=kind==='albums'?albumMatch(r):null,item=el(match?'button':'div','history-rank-row');if(match){item.type='button';item.title='Open '+match.album;item.onclick=()=>open(match);}item.append(el('span','history-position',String(i+1).padStart(2,'0')));if(kind==='albums'){if(match)item.append(artwork(match));else item.append(el('span','history-record','◎'));}const copy=el('div','history-rank-copy');copy.append(el('strong','',kind==='artists'?r.artist:kind==='albums'?r.album||'Unknown album':r.title),el('small','',kind==='artists'?quantity(r.plays,'play'):r.artist));const meter=el('span','history-rank-meter');meter.style.setProperty('--fill',(r.ms/(rows[0]?.ms||1)*100)+'%');if(!byPlays)copy.append(meter);const time=el('span','history-time',byPlays?num(r.plays):r.ms<3600000?num(r.ms/60000)+'m':(r.ms/3600000).toLocaleString(undefined,{maximumFractionDigits:1})+'h');item.append(copy,time);section.append(item);}return section;}
- async function load(entering=false){const token=++request;$('#history-message').textContent='Gathering your listening history…';try{let year=$('#latest-week').getAttribute('aria-pressed')==='true'?'week':$('#history-year').value||'all',data=await window.music.historySummary(year);
+ async function load(entering=false){const token=++request,ready=window.musicLoading.begin($('#history-content'));$('#history-message').textContent='Gathering your listening history…';try{let year=$('#latest-week').getAttribute('aria-pressed')==='true'?'week':$('#history-year').value||'all',data=await window.music.historySummary(year);
  if(token!==request)return;
  if(year==='all'&&data.years.length===1){year=String(data.years[0]);data=await window.music.historySummary(year)}
  if(token!==request)return;$('#history-import').hidden=!data.years.length;const select=$('#history-year');const weekly=year==='week';
@@ -44,7 +44,7 @@
    bar.previousElementSibling.animate([{transform:'translateY('+(height-from)+'px)'},{transform:'translateY(0)'}],timing);
   }
  }
- return true;}catch(e){if(token===request)$('#history-message').textContent=window.musicFeedback.message(e,'history-load');return false;}}
+ return true;}catch(e){if(token===request)$('#history-message').textContent=window.musicFeedback.message(e,'history-load');return false;}finally{ready()}}
  $('#nav-history').onclick=()=>{showPage('history');load(true);};$('#history-year').onchange=()=>{$('#latest-week').setAttribute('aria-pressed','false');load()};
  $('#latest-week').onclick=()=>{
   const week=$('#latest-week'),on=week.getAttribute('aria-pressed')==='true';

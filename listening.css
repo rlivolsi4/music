@@ -142,3 +142,23 @@ body.has-spotify-player aside{padding-bottom:calc(var(--player-height,110px) + 2
               0 3px 7px -3px rgb(0 0 0 / 10%) !important;
 }
 
+
+/* Anchor to the entire action row so short play labels can't push the
+   options off the left edge of a scrolling album or song column. */
+.spotify-album-actions { position: relative; }
+.spotify-album-actions .spotify-more { position: static; }
+.spotify-album-actions .spotify-more-menu {
+  left: 0;
+  right: auto;
+  width: min(216px, 100%);
+  box-sizing: border-box;
+  max-height: min(240px, 40vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.spotify-album-actions .spotify-more-menu > button {
+  box-sizing: border-box;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}

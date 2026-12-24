@@ -219,3 +219,15 @@ html[data-theme=navy-gold] .profile-page{--profile-accent:#dfbd75!important}
 }
 .appearance-option[data-appearance=rosewater] .theme-mini{--mini-bg:oklch(86% .093 351);--mini-side:oklch(81% .116 351);--mini-card:#d48fa8;--mini-accent:oklch(42% .163 356)}
 .appearance-option[data-appearance=blackout] .theme-mini{--mini-bg:black;--mini-side:#171717;--mini-card:#555;--mini-accent:#ddd}
+
+:root[data-theme=archival-dark]{
+ color-scheme:dark;--theme-bg:#161618;--theme-sidebar:#202022;--theme-panel:#242426;--theme-raised:#303033;
+ --theme-text:#f6f4f0;--theme-muted:#bcbab8;--theme-dim:#a19f9e;--theme-accent:#f0ac8e;--theme-accent-ink:#2a1810;
+ --theme-rule:#ffffff20;--theme-input:#ffffff0a;--theme-selected:#f0ac8e20;--theme-primary:linear-gradient(#f4b89e,#e8a080);
+ --theme-glow:#f0ac8e12;--theme-bar:#f0ac8e;--theme-bar-end:#b9765b;--theme-error:#ff998e;--theme-contrast:#19191b;
+ --theme-shelf:linear-gradient(#747477,#96969a 19%,#565659 42%,#27272a 86%,#747478)
+}
+:root[data-theme=after-hours]{
+ --theme-bg:#101212;--theme-sidebar:#171919;--theme-text:#eef2ef;--theme-accent:#a5c9b3;--theme-accent-ink:#10271b;
+ --theme-primary:linear-gradient(#aecfba,#98bfa7);--theme-bar:#a5c9b3;--theme-bar-end:#658976
+}

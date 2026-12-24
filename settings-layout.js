@@ -52,6 +52,22 @@ document.addEventListener('DOMContentLoaded',()=>{
  const toggle=sound.querySelector('input');
  toggle.checked=localStorage.getItem('sonically.magnet')!=='off';
  toggle.onchange=()=>localStorage.setItem('sonically.magnet',toggle.checked?'on':'off');
+ const shortcut=document.createElement('label');
+ shortcut.className='appearance-surprises';
+ shortcut.innerHTML='Use Space to play or pause outside text fields <input type="checkbox" role="switch" id="space-playback">';
+ sound.after(shortcut);
+ const space=shortcut.querySelector('input');
+ space.checked=localStorage.getItem('sonically.spacePlayback')!=='off';
+ function reflectShortcut(){
+  const button=document.querySelector('#spotify-toggle');
+  if(space.checked)button.setAttribute('aria-keyshortcuts','Space');
+  else button.removeAttribute('aria-keyshortcuts');
+ }
+ reflectShortcut();
+ space.onchange=()=>{
+  reflectShortcut();
+  localStorage.setItem('sonically.spacePlayback',space.checked?'on':'off');
+ };
  const key=()=>'sonically.palette.'+root.dataset.theme;
  const validHex=x=>/^#[a-f0-9]{6}$/i.test(x);
  function luminance(hex){

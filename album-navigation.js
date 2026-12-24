@@ -75,6 +75,13 @@
   const i=e.detail.item,k=[i?.album,i?.title,i?.artist].join('|');
   if(k!==playingKey){playingKey=k;nowPlaying()}
  });
+ function albumRuntime(tracks){
+  if(!tracks.length||tracks.some(t=>!Number.isFinite(t.duration)||t.duration<=0))return '';
+  const seconds=Math.round(tracks.reduce((total,t)=>total+t.duration,0)/1000);
+  const hours=Math.floor(seconds/3600),minutes=Math.floor(seconds/60)%60;
+  const pad=n=>String(n).padStart(2,'0');
+  return (hours?hours+':'+pad(minutes):minutes)+':'+pad(seconds%60);
+ }
  function info(){
   if(!active)return;
   nowPlaying();
@@ -83,7 +90,7 @@
   el('j-title').textContent=form.elements.album.value;
   el('j-artist').textContent=form.elements.artist.value;
 
-  el('j-meta').textContent=[form.elements.year.value,albums.find(a=>a.id===editing)?.label||form.elements.genre.value,count?trackCount(count):''].filter(Boolean).join(' · ');
+  el('j-meta').textContent=[form.elements.year.value,albums.find(a=>a.id===editing)?.label||form.elements.genre.value,count?trackCount(count):'',albumRuntime(albumTracks)].filter(Boolean).join(' · ');
   const favorites=[...el('tracklist').querySelectorAll('.track-row:has(.track-mark.marked) .track-title')].map(n=>n.textContent);
   el('j-favorite').textContent=favorites.length?'♥  '+favorites.slice(0,2).join('  ·  ')+(favorites.length>2?'  +'+(favorites.length-2):''):'';
   el('j-favorite').title=favorites.join(' · ');

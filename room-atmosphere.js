@@ -30,10 +30,12 @@
 (()=>{
  const room=document.querySelector('#listening-view'),cover=room.querySelector('#listening-cover'),toggle=document.querySelector('#album-atmosphere-toggle');
  const aura=document.createElement('div');aura.className='sleeve-aura';room.prepend(aura);
- function sample(){
-  const img=cover.querySelector('img');
-  aura.hidden=true;window.currentRoomLights=null;
-  if(!room.open||!img?.naturalWidth)return;
+ const swatches=new Map();
+ function sleeveLights(img,album,artist){
+  const pet=/^pet sounds\b/i.test(album||'')&&/beach boys/i.test(artist||'');
+  const key=img.src;
+  if(!pet&&swatches.has(key))return swatches.get(key);
+  if(!img.naturalWidth)return;
   try{
    const canvas=document.createElement('canvas');canvas.width=canvas.height=32;
    const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,32,32);
@@ -43,14 +45,51 @@
    const b=colors.find(c=>Math.abs(c.H-a.H)>40&&Math.abs(c.H-a.H)<320&&c.weight>a.weight*.08)||a;
    const swatch=c=>sonicColor.toHex('oklch('+Math.min(.85,Math.max(.38,light))+' '+Math.min(.19,c.C)+' '+c.H+')');
    const first=swatch(a),second=swatch(b);
-   const pet=/^pet sounds\b/i.test(room.dataset.atmosphereAlbum||'')&&/beach boys/i.test(room.dataset.atmosphereArtist||'');
    const v={Acolor:pet?'#59974e':first,Ax:23,Ay:26,Aspread:46,Astretch:55,Apower:50,
     Bcolor:pet?'#bb793b':second,Bx:34,By:63,Bspread:46,Bstretch:52,Bpower:32,
     Ccolor:pet?'#606e44':sonicColor.toHex('color-mix(in oklch,'+first+','+second+')'),Cx:70,Cy:40,Cspread:62,Cstretch:88,Cpower:12};
+   // A smaller contrasting patch can carry the far side of the wider Home header.
+   const accent=colors.find(c=>Math.abs(c.H-a.H)>75&&Math.abs(c.H-a.H)<285&&c.weight>a.weight*.015);
+   if(!pet&&a===b&&accent)v.homeAccent=swatch(accent);
+   if(!pet){
+    if(swatches.size>=12)swatches.delete(swatches.keys().next().value);
+    swatches.set(key,v);
+   }
+   return v;
+  }catch{return null}
+ }
+ function sample(){
+   const img=cover.querySelector('img');
+   aura.hidden=true;window.currentRoomLights=null;
+   if(!room.open||!img?.naturalWidth)return;
+   const v=sleeveLights(img,room.dataset.atmosphereAlbum,room.dataset.atmosphereArtist);
+   if(!v)return;
    window.currentRoomLights=v;
    aura.style.background=window.roomLights(v);aura.hidden=!toggle.checked;
-  }catch{}
  }
+ const home=document.querySelector('#home-page');
+ function paintHome(){
+  const album=albums.find(a=>a.id===listeningState.current);
+  const img=home.querySelector('.home-sleeve img');
+  const preset=album&&toggle.checked&&window.homeStudioPalette?.(album);
+  const curated=album&&toggle.checked&&window.sonicallyAlbumPalettes.find(album.album,album.artist)?.colors;
+  const lights=album&&toggle.checked&&img?.src&&sleeveLights(img,album.album,album.artist);
+  // Keep the previous colors until the new sleeve is ready, avoiding a flash of the skin.
+  if(!preset&&!curated&&!lights&&toggle.checked&&album&&img&&!img.complete)return;
+  const primary=preset?.primary||curated?.accent||lights?.Acolor;
+  const secondary=preset?.secondary||curated?.panel||lights?.homeAccent||lights?.Bcolor;
+  home.toggleAttribute('data-album-wash',!!primary);
+  for(const [key,color] of [['--home-a',primary],['--home-b',secondary]]){
+   if(color)home.style.setProperty(key,color);
+   else home.style.removeProperty(key);
+  }
+ }
+ window.refreshHomeAtmosphere=paintHome;
+ for(const event of ['load','error']){
+  home.addEventListener(event,e=>{if(e.target.matches('.home-sleeve img'))paintHome()},true);
+ }
+ toggle.addEventListener('change',paintHome);
+ paintHome();
  toggle.addEventListener('change',sample);cover.addEventListener('load',sample,true);
  new MutationObserver(sample).observe(cover,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
  new MutationObserver(sample).observe(room,{attributes:true,attributeFilter:['data-atmosphere-album','data-atmosphere-artist']});

@@ -1,16 +1,16 @@
-# Sonically 1.4.48
+# Sonically 1.4.52
 
 A local music journal for Apple silicon Macs. Rate albums, collect your thoughts, and spend a little longer with the records that stay.
 
 ## Download
 
-[Download Sonically 1.4.48 for Apple silicon](https://github.com/rlivolsi4/music/releases/download/sonically-v1.4.48/Sonically-1.4.48-mac-arm64.zip). One app, no Plus edition or Spotify developer login. Intel Macs are not supported by this release.
+[Download Sonically 1.4.52 for Apple silicon](https://github.com/rlivolsi4/music/releases/download/sonically-v1.4.52/Sonically-1.4.52-mac-arm64.zip). One app, no Plus edition or Spotify developer login. Intel Macs are not supported by this release.
 
 Quit existing Sonically apps before replacing `Sonically.app` in Applications. This release is locally signed, **not Apple-notarized**. If blocked, follow [Apple's Open Anyway instructions](https://support.apple.com/en-us/102445).
 
-## Second Pressing
+## Artist Editions
 
-Glass labels keep ratings visible on each cover. The updated cabinet, new themes, collapsible player and smoother lyric following are joined by faster album matching.
+Browse songs by artist, rank favorites and write reflections. Compare two records side by side in the Cabinet. Listening Room hearts now save against individual tracks. If an older build missed a favorite, select its heart again.
 
 ## The listening room
 
